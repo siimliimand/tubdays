@@ -7,17 +7,17 @@
 
 ## 2. Submission
 
-- [ ] 2.1 Validation and both email texts as pure functions in `src/lib/inquiry/`, with tests including the date boundaries
-- [ ] 2.2 Server action: checks, store, send, status, referral event, with Workers tests for every scenario
-- [ ] 2.3 Form with errors, sending and sent states, with component tests
+- [x] 2.1 Validation and both email texts as pure functions in `src/lib/inquiry/`, with tests including the date boundaries
+- [x] 2.2 Server action: checks, store, send, status, referral event, with Workers tests for every scenario
+- [x] 2.3 Form with errors, sending and sent states, with component tests
 
 ## 3. Admin and retention
 
-- [ ] 3.1 `/admin/inquiries` list and delete, with access tests
-- [ ] 3.2 `inquiry-retention` job, registered in `DAILY_JOBS`, with tests
-- [ ] 3.3 Privacy text: inquiries, recipients, 12 months, backups kept up to 90 days
+- [x] 3.1 `/admin/inquiries` list and delete, with access tests
+- [x] 3.2 `inquiry-retention` job, registered in `DAILY_JOBS`, with tests
+- [x] 3.3 Privacy text: inquiries, recipients, 12 months, backups kept up to 90 days
 
 ## 4. Checks
 
-- [ ] 4.1 `npm test`, typecheck, lint and build pass
+- [x] 4.1 `npm test`, typecheck, lint and build pass
 - [ ] 4.2 Apply the migration to staging, set `EMAIL_TEST_RECIPIENT` and send one inquiry from a phone

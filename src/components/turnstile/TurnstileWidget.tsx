@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 interface TurnstileApi {
-  render(element: HTMLElement, options: { sitekey: string; language: string; size: "flexible" }): string | undefined;
+  render(element: HTMLElement, options: { sitekey: string; size: "flexible" }): string | undefined;
   remove(widgetId: string): void;
 }
 
@@ -44,7 +44,8 @@ export function TurnstileWidget({ siteKey }: { siteKey: string }) {
     loadTurnstile().then(
       (turnstile) => {
         if (unmounted) return;
-        widgetId = turnstile.render(container.current!, { sitekey: siteKey, language: "et", size: "flexible" });
+        // No `language`: Turnstile has no Estonian, so it follows the browser.
+        widgetId = turnstile.render(container.current!, { sitekey: siteKey, size: "flexible" });
       },
       // Without a token the server refuses the form and says so.
       (error: unknown) => console.warn(error),

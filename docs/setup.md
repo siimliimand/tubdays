@@ -120,6 +120,9 @@ npx wrangler deployments list --env production
 Production is deployed manually with `npm run deploy:production`. Before the first production deploy, set the
 Turnstile secret: `npx wrangler secret put TURNSTILE_SECRET_KEY --env production`.
 
+Outside production the inquiry form emails no company or customer. To receive its mail on staging, set a test address:
+`npx wrangler secret put EMAIL_TEST_RECIPIENT --env staging`. Without it, inquiries are stored as not sent.
+
 ## Backups
 
 A daily job (`worker/jobs.ts`, cron `0 1 * * *` UTC in staging and production) writes every application table to

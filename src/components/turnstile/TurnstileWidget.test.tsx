@@ -17,7 +17,6 @@ describe("TurnstileWidget", () => {
     await act(async () => root.render(<TurnstileWidget siteKey="key" />));
     expect(render).toHaveBeenCalledExactlyOnceWith(expect.any(HTMLDivElement), {
       sitekey: "key",
-      language: "et",
       size: "flexible",
     });
 

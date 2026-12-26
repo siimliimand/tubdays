@@ -1,4 +1,5 @@
 import { runBackup } from "../src/lib/backup/job";
+import { deleteOldInquiries } from "../src/lib/inquiry/retention";
 
 /** Work that the daily cron runs. A change adds one entry to {@link DAILY_JOBS}; the job's code stays in `src/lib/`. */
 export interface JobContext {
@@ -13,6 +14,7 @@ export interface DailyJob {
 
 export const DAILY_JOBS: DailyJob[] = [
   { name: "database-backup", run: runBackup },
+  { name: "inquiry-retention", run: deleteOldInquiries },
 ];
 
 /** Runs the jobs one after another. One that throws is logged and does not stop the rest. */
