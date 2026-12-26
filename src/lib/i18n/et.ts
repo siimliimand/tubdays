@@ -292,6 +292,7 @@ export const et = {
   "search.results.empty": "Ettevõtteid pole veel lisatud.",
   "search.map.show": "Näita kaarti",
   "search.map.hide": "Peida kaart",
+  "account.admin.nav": "Taotlused",
   "inquiry.admin.nav": "Päringud",
   "inquiry.admin.heading": "Päringud",
 } as const;

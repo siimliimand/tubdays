@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ClaimLink } from "@/components/account/ClaimLink";
 import { DataBadge } from "@/components/company/DataBadge";
 import { PriceText } from "@/components/company/PriceText";
 import { ContactActions, TrackView } from "@/components/contact";
@@ -10,7 +10,7 @@ import EstoniaMap from "@/components/map/Map";
 import type { MapOverlay } from "@/components/map/types";
 import { getDirectoryCompany, priceFor, type DirectoryCompany } from "@/lib/directory";
 import { formatEuro, message } from "@/lib/directory/format";
-import { CONTACT_EMAIL, SITE, toMetadata, toSeoCompany } from "@/lib/directory/site";
+import { SITE, toMetadata, toSeoCompany } from "@/lib/directory/site";
 import { estonianDate } from "@/lib/directory/today";
 import { nearestPlace, PLACES, type ServiceArea } from "@/lib/geo";
 import { companyJsonLd, pageMeta, PATHS } from "@/lib/seo";
@@ -88,16 +88,7 @@ export default async function CompanyPage(props: Props) {
 
       <InquiryForm slug={company.slug} />
 
-      <aside className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-        <h2 className="font-semibold">{message("directory.company.claimHeading")}</h2>
-        <p>
-          {message("directory.company.claim")}{" "}
-          <Link href={`mailto:${CONTACT_EMAIL}`} className="underline">
-            {CONTACT_EMAIL}
-          </Link>
-          .
-        </p>
-      </aside>
+      <ClaimLink slug={company.slug} />
     </main>
   );
 }

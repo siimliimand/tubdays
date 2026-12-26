@@ -6,7 +6,7 @@
  * `checkedAt`, `lastCheckedAt` and `lastContactAt` are `YYYY-MM-DD` dates.
  */
 import { sql, type SQL } from "drizzle-orm";
-import { check, index, integer, real, sqliteTable, text, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { check, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
   COMPANY_STATUSES,
   COMPANY_TYPES,
@@ -26,6 +26,10 @@ import {
 
 /** `pending` until the send is over; `suppressed` when there was no one to send to outside production. */
 export const INQUIRY_STATUSES = ["pending", "sent", "failed", "suppressed"] as const;
+
+/** `code` and `manual` claim a company; `removal` asks for its page to be taken down. */
+export const CLAIM_KINDS = ["code", "manual", "removal"] as const;
+export const CLAIM_STATUSES = ["pending", "approved", "rejected"] as const;
 
 /**
  * A column inside a CHECK constraint. Unqualified on purpose: drizzle-kit rebuilds tables under a
@@ -260,4 +264,112 @@ export const inquiry = sqliteTable(
     check("inquiry_product_type_check", oneOf(t.productType, PRODUCT_TYPES)),
     check("inquiry_dates_check", sql`${col(t.dateTo)} >= ${col(t.dateFrom)}`),
   ],
+);
+
+/** Someone who may log in to a company's dashboard. The address is stored in lower case. */
+export const accountUser = sqliteTable(
+  "account_user",
+  {
+    id: id(),
+    email: text("email").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("account_user_email_unique").on(t.email)],
+);
+
+const userId = () =>
+  text("user_id")
+    .notNull()
+    .references(() => accountUser.id, { onDelete: "cascade" });
+
+/** Which user may edit which company, and which company terms they accepted. */
+export const companyUser = sqliteTable(
+  "company_user",
+  {
+    companyId: companyId(),
+    userId: userId(),
+    /** `null` until accepted; nothing can be edited before that. */
+    termsVersion: text("terms_version"),
+    termsAcceptedAt: text("terms_accepted_at"),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.companyId, t.userId] }),
+    index("company_user_user_idx").on(t.userId),
+    check("company_user_terms_check", sql`(${col(t.termsVersion)} is null) = (${col(t.termsAcceptedAt)} is null)`),
+  ],
+);
+
+/** An emailed login link, deleted when used. Only the SHA-256 of its token is stored. Never backed up. */
+export const loginToken = sqliteTable(
+  "login_token",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    userId: userId(),
+    expiresAt: text("expires_at").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("login_token_user_idx").on(t.userId)],
+);
+
+/** A logged-in browser. Only the SHA-256 of the cookie's value is stored. Never backed up. */
+export const session = sqliteTable(
+  "session",
+  {
+    idHash: text("id_hash").primaryKey(),
+    userId: userId(),
+    expiresAt: text("expires_at").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("session_user_idx").on(t.userId)],
+);
+
+/**
+ * A claim by emailed code, a claim the admin checks by hand, or a removal request. Holds personal
+ * data: see `src/lib/account/cleanup.ts` for how long.
+ */
+export const claimRequest = sqliteTable(
+  "claim_request",
+  {
+    id: id(),
+    companyId: companyId(),
+    kind: text("kind", { enum: CLAIM_KINDS }).notNull(),
+    status: text("status", { enum: CLAIM_STATUSES }).notNull().default("pending"),
+    /** For `code` the listed company address the code went to. */
+    email: text("email"),
+    name: text("name"),
+    phone: text("phone"),
+    message: text("message"),
+    /** Who asked for removal. */
+    userId: text("user_id").references(() => accountUser.id, { onDelete: "set null" }),
+    /** For `code`: hashes of the code and of the cookie of the browser that asked. */
+    codeHash: text("code_hash"),
+    browserHash: text("browser_hash"),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: text("expires_at"),
+    /** For `code`: the company terms accepted when the code was asked for. */
+    termsVersion: text("terms_version"),
+    createdAt: text("created_at").notNull(),
+    decidedAt: text("decided_at"),
+  },
+  (t) => [
+    index("claim_request_company_created_idx").on(t.companyId, t.createdAt),
+    index("claim_request_status_idx").on(t.status, t.kind),
+    check("claim_request_kind_check", oneOf(t.kind, CLAIM_KINDS)),
+    check("claim_request_status_check", oneOf(t.status, CLAIM_STATUSES)),
+  ],
+);
+
+/** Who changed what on a claimed company, with the values from before, so that they can be restored. */
+export const companyAudit = sqliteTable(
+  "company_audit",
+  {
+    id: id(),
+    companyId: companyId(),
+    userId: text("user_id").references(() => accountUser.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    previous: text("previous", { mode: "json" }).$type<unknown>(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("company_audit_company_idx").on(t.companyId, t.createdAt)],
 );

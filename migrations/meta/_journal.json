@@ -15,6 +15,13 @@
       "when": 1798294326247,
       "tag": "0001_inquiry",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798294424770,
+      "tag": "0002_account",
+      "breakpoints": true
     }
   ]
 }
