@@ -8,7 +8,7 @@ The system SHALL provide `searchAddress(query, options)` that calls the In-ADS a
 - **THEN** suggestions with labels and WGS84 coordinates in Estonia are returned
 
 #### Scenario: Too short query
-- **WHEN** the query is shorter than 3 characters after trimming
+- **WHEN** the query is shorter than 4 characters after trimming, or shorter than 3 when the user started the search
 - **THEN** an empty list is returned without calling In-ADS
 
 ### Requirement: WGS84 coordinates

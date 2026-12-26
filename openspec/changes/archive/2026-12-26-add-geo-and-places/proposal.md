@@ -1,7 +1,7 @@
 ## Why
 
 "Closest to me" and "who delivers to me" are the first questions customers ask, and town pages are the main SEO asset
-([docs/02 §2.4, §2.6](../../../docs/02-phase1-directory-seo.md#24-search-and-comparison)). This needs distance calculation,
+([docs/02 §2.4, §2.6](../../../../docs/02-phase1-directory-seo.md#24-search-and-comparison)). This needs distance calculation,
 service-area checks, a curated list of Estonian towns and counties, and address search through In-ADS, the only external service in the plan.
 All of it can be built as a standalone library now. Roadmap: Phase 1a.
 
