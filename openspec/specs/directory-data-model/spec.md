@@ -1,5 +1,8 @@
-## ADDED Requirements
+# directory-data-model Specification
 
+## Purpose
+Tables, constraints and data-status rules of the Phase 1a directory. Implemented in `src/lib/db/` and `migrations/`.
+## Requirements
 ### Requirement: Company record
 The `company` table SHALL store: `id`, unique `slug`, `name`, optional `legalName`, optional `registryCode` (8 digits), `type` (`OU`|`FIE`|`AS`|`MTU`|`unknown`), `description` (our own neutral text), contacts (`website`, `email`, `phone`, `facebook`, `instagram`), base `lat`/`lng`, `address`, `status` (`unclaimed`|`claimed`|`hidden`|`removed`), `dataSource` (`public`|`company`), `priceStatus` (`none`|`public_from`|`confirmed`|`bookable`), `lastCheckedAt`, `createdAt`, `updatedAt`.
 
@@ -19,11 +22,15 @@ Every publicly collected fact group (contacts, location, products, prices) SHALL
 - **THEN** the import requires a `sourceUrl` and `checkedAt` for it
 
 ### Requirement: Service areas and delivery
-`service_area` SHALL support types `radius` (`radiusKm`), `county` (list of county codes) and `polygon` (GeoJSON text). `delivery_rule` SHALL store a rule type (`free`|`fixed`|`per_km`|`bands`) and JSON parameters, `maxKm`, and a `selfPickup` flag, in the shape the pricing engine expects.
+`service_area` SHALL support types `radius` (`radiusKm`), `county` (list of county codes) and `polygon` (GeoJSON text). `delivery_rule` SHALL store a rule type (`free`|`fixed`|`per_km`|`bands`) and JSON parameters, `maxKm`, and a `selfPickup` flag, in the shape the pricing engine expects. The rule type and parameters SHALL both be empty when the delivery fee isn't known, so that no fee is guessed.
 
 #### Scenario: Invalid delivery parameters
 - **WHEN** a `per_km` rule is saved without a rate
 - **THEN** validation fails before the row is written
+
+#### Scenario: Self pick-up with an unknown delivery fee
+- **WHEN** a company offers self pick-up but publishes no delivery fee
+- **THEN** a rule with `selfPickup` set and no type is stored
 
 ### Requirement: Products and public prices
 `product` SHALL store `type` (`wood_tub`|`electric_tub`|`jacuzzi`|`sauna`|`combo`|`other`), `name`, `capacityPersons`, `active`. `public_price` SHALL store the "from" amount in cents per product (or company-wide), `sourceUrl`, `checkedAt` and an optional note.

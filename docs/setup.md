@@ -72,6 +72,20 @@ After any change to `wrangler.jsonc` (bindings or vars), regenerate the types:
 npm run cf-typegen   # rewrites worker-configuration.d.ts
 ```
 
+## Database
+
+The schema is in `src/lib/db/schema.ts`; D1 runs the SQL in `migrations/`.
+
+```bash
+npm run db:generate                                        # after a schema change; review the SQL
+npx wrangler d1 migrations apply DB --local
+npx wrangler d1 migrations apply DB --env staging --remote # then production
+```
+
+Seed the places table (repeatable): `npm run seed:places -- --env local` (or `staging`, `production`).
+
+Loading company data from the research CSV: [data/README.md](data/README.md#importing).
+
 ## Deploying
 
 ```bash
