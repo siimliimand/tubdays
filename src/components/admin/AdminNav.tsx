@@ -8,6 +8,7 @@ const LINKS: [string, MessageKey][] = [
   ["/admin/inquiries", "inquiry.admin.nav"],
   ["/admin/claims", "account.admin.nav"],
   ["/admin/calendars", "calendar.admin.nav"],
+  ["/admin/places", "places.admin.nav"],
   ["/admin/import", "admin.nav.import"],
   ["/admin/reports", "admin.nav.reports"],
 ];
