@@ -44,4 +44,36 @@ end-to-end checks.
 
 Use one git worktree per change.
 
-Then Phase 1b: `add-company-claim-and-dashboard`, `add-inquiry-form`. Then Phase 1.5: `add-calendar-link-availability` (uses `ical` + `availability`).
+## Wave 3: can run in parallel
+
+| Change | Phase | Owns (only this change edits these) |
+|--------|-------|--------------------------------------|
+| `add-scheduled-backups` | 1a | `worker/`, `src/lib/backup/`, `scripts/backup/` |
+| `add-inquiry-form` | 1b | `src/lib/{inquiry,turnstile}/`, `src/components/{inquiry,turnstile}/`, `src/app/admin/inquiries/` |
+| `add-company-claim-and-dashboard` | 1b | `src/lib/account/`, `src/components/account/`, `src/app/{sisene,minu,noua,firmade-tingimused}/`, `src/app/admin/claims/`, `PriceText.tsx` |
+| `add-content-pages` | 1b | product type, `/firmadele` and `/juhend` pages, `src/content/`, home page, sitemap, `llms.txt`, `src/components/layout/` |
+
+**Contracts first, one at a time, in this order**, each committed to `main`: task group 1 of backups, then inquiry, then
+claim. They hold every shared edit (Worker config, both migrations, company and privacy pages, admin nav). `add-content-pages`
+has no such step.
+
+**Shared files after that:** `src/lib/i18n/et.ts` (prefixes `inquiry.`, `account.`, `content.`) and `worker/jobs.ts` (one
+line per job). Insert only.
+
+## Wave 4: can run in parallel
+
+| Change | Phase | Owns (only this change edits these) |
+|--------|-------|--------------------------------------|
+| `add-calendar-link-availability` | 1.5 | `src/lib/calendar/`, `src/components/calendar/`, `src/app/minu/[slug]/kalendrid/`, `src/app/admin/calendars/`, search, `rank.ts`, `/kuidas-jarjestame` |
+| `add-company-photos` | 1b | `src/lib/photos/`, `src/components/photos/`, `src/app/minu/[slug]/fotod/`, `src/app/photos/`, `src/lib/account/completeness.ts` |
+| `add-company-emails` | 1b | `src/lib/{outreach,email}/`, `src/components/outreach/`, `src/app/admin/outreach/`, `src/app/loobu/` |
+| `add-town-page-texts` | 1a | `src/app/admin/places/`, `src/lib/places-admin/` |
+
+**Contracts first, one at a time, in this order**, each committed to `main`: task group 1 of calendar (migration `0003`),
+then photos (`0004`), then emails (`0005`), then town texts. They hold every shared edit.
+
+**Shared files after that:** `src/lib/i18n/et.ts` (prefixes `calendar.`, `photo.`, `outreach.`, `places.`) and
+`worker/jobs.ts`. Insert only.
+
+Pushing `main` deploys staging but does not apply migrations: run `wrangler d1 migrations apply DB --env staging --remote`
+for each new one.
