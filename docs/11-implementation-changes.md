@@ -26,11 +26,22 @@ Use `/opsx:apply <change>` (Claude Code) or `openspec list` / `openspec show <ch
 - **Do first:** task group 1 of `add-company-data-model` (research CSV template), because Phase 0 company research needs it.
 - After a change is merged and verified, archive it: `openspec archive <change>`. This moves its specs into `openspec/specs/`.
 
-## Wave 2: after wave 1 (not yet written as changes)
+## Wave 2: can run in parallel
 
-- `add-directory-pages` (company, town and county pages, price guide, ranking page, using data model + geo + pricing + seo + map)
-- `add-location-search` (search page, address autocomplete API with KV cache, results list and map)
-- `add-referral-tracking` (`/go/` redirects, phone reveal, events)
-- `add-admin-import-ui` (Cloudflare Access protected admin: companies, outreach status)
+| Change | Phase | Owns (only this change edits these) |
+|--------|-------|--------------------------------------|
+| `add-directory-pages` | 1a | `src/lib/directory/`, `src/components/{company,layout}/`, the public pages and crawl files in `src/app/`, `next.config.ts` |
+| `add-location-search` | 1a | `src/app/otsi/`, `src/app/api/address/`, `src/lib/search/`, `src/components/search/`, `wrangler.jsonc` |
+| `add-referral-tracking` | 1a | `src/app/go/`, `src/app/api/companies/`, `src/lib/referral/`, `src/components/contact/` |
+| `add-admin-import-ui` | 1a | `src/app/admin/`, `src/lib/admin/`, `src/components/admin/` |
+
+**Contracts first.** Task group 1 of the directory, search and tracking changes adds small stubs with fixed signatures
+(see each `design.md`). Commit those to `main` before the rest starts. After that no change waits for another until its
+end-to-end checks.
+
+**Shared file:** `src/lib/i18n/et.ts`. Each change inserts keys under its own prefix (`directory.`, `search.`,
+`contact.`, `admin.`) and never rewrites the file.
+
+Use one git worktree per change.
 
 Then Phase 1b: `add-company-claim-and-dashboard`, `add-inquiry-form`. Then Phase 1.5: `add-calendar-link-availability` (uses `ical` + `availability`).
