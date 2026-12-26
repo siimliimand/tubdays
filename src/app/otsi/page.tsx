@@ -11,6 +11,7 @@ import { getDirectoryCompanies, priceFor, rankCompanies } from "@/lib/directory"
 import { SITE, toMetadata } from "@/lib/directory/site";
 import { estonianDate } from "@/lib/directory/today";
 import { getBinding } from "@/lib/env";
+import { estimatesFor } from "@/lib/estimate";
 import { message } from "@/lib/directory/format";
 import { t } from "@/lib/i18n";
 import { EMPTY_QUERY, parseSearchParams, searchUrl } from "@/lib/search/params";
@@ -51,6 +52,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
         query.onlyFree,
       )
     : { results: found.map((result) => ({ ...result, availability: undefined })), unknown: 0 };
+  const estimates = estimatesFor(companies, query, now);
   const filtered = results.length === 0 && companies.length > 0;
 
   return (
@@ -116,6 +118,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
                   distanceKm={distanceKm}
                   covered={covered}
                   availability={availability}
+                  estimate={estimates.get(company.slug)}
                 />
               </li>
             ))}

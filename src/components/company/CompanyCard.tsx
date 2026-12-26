@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AvailabilityLabel } from "@/components/calendar/AvailabilityLabel";
 import type { Availability } from "@/lib/calendar/types";
+import type { CardEstimate } from "@/lib/estimate";
 import { message } from "@/lib/directory/format";
 import type { DirectoryCompany } from "@/lib/directory/types";
 import type { PriceDisplay } from "@/lib/pricing";
@@ -15,6 +16,8 @@ export interface CompanyCardProps {
   covered?: boolean;
   /** Only when the visitor chose dates. */
   availability?: Availability;
+  /** Only for companies with confirmed prices. */
+  estimate?: CardEstimate;
 }
 
 /** One company in any list. Every company gets the same card. */

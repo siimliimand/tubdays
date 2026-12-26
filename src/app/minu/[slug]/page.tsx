@@ -6,6 +6,7 @@ import { ContactFields, OfferFields } from "@/components/account/fields";
 import { Completeness, StatsTable } from "@/components/account/overview";
 import { AdminForm, FieldError } from "@/components/admin/form";
 import { CalendarLink } from "@/components/calendar/CalendarLink";
+import { RatesLink } from "@/components/estimate/RatesLink";
 import { BUTTON, HEADING, HINT, INPUT, SUBHEADING } from "@/components/admin/styles";
 import { StatsEmailToggle } from "@/components/outreach/StatsEmailToggle";
 import { PhotoLink } from "@/components/photos/PhotoLink";
@@ -144,6 +145,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
       </Suspense>
       <CalendarLink slug={company.slug} />
       <PhotoLink slug={company.slug} />
+      <RatesLink slug={company.slug} />
 
       {priceAge !== null && (
         <section className="flex flex-col gap-2">

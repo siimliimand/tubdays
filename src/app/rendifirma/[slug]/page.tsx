@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ClaimLink } from "@/components/account/ClaimLink";
 import { AvailabilitySection } from "@/components/calendar/AvailabilitySection";
 import { DataBadge } from "@/components/company/DataBadge";
+import { PriceEstimator } from "@/components/estimate/PriceEstimator";
 import { PriceText } from "@/components/company/PriceText";
 import { ContactActions, TrackView } from "@/components/contact";
 import { InquiryForm } from "@/components/inquiry/InquiryForm";
@@ -69,6 +70,7 @@ export default async function CompanyPage(props: Props) {
 
       <Section id="price" title={message("directory.company.price")}>
         <PriceText price={price} />
+        <PriceEstimator slug={company.slug} />
       </Section>
 
       <Section id="products" title={message("directory.company.products")}>

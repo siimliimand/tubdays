@@ -12,6 +12,7 @@ import {
   COMPANY_TYPES,
   DATA_SOURCES,
   DELIVERY_TYPES,
+  EXTRA_PRICE_TYPES,
   OUTREACH_STATUSES,
   PLACE_TYPES,
   PRICE_STATUSES,
@@ -461,4 +462,50 @@ export const statsEmailLog = sqliteTable(
     sentAt: text("sent_at").notNull(),
   },
   (t) => [primaryKey({ columns: [t.companyId, t.userId, t.month] })],
+);
+
+/**
+ * A product's day prices that a claimed company confirmed to include every mandatory fee. Cents with
+ * VAT. Ignored once the company is no longer claimed.
+ */
+export const productRate = sqliteTable(
+  "product_rate",
+  {
+    productId: text("product_id")
+      .primaryKey()
+      .references(() => product.id, { onDelete: "cascade" }),
+    weekday: integer("weekday").notNull(),
+    weekend: integer("weekend"),
+    holiday: integer("holiday"),
+    extraDay: integer("extra_day"),
+    minDays: integer("min_days"),
+    /** `YYYY-MM-DD`. */
+    confirmedAt: text("confirmed_at").notNull(),
+  },
+  (t) => [
+    check(
+      "product_rate_price_check",
+      sql`${col(t.weekday)} > 0 and coalesce(${col(t.weekend)}, 1) > 0
+        and coalesce(${col(t.holiday)}, 1) > 0 and coalesce(${col(t.extraDay)}, 1) > 0`,
+    ),
+    check("product_rate_min_days_check", sql`${col(t.minDays)} between 1 and 14`),
+  ],
+);
+
+/** Something a company charges for besides the rental and delivery. `name` is the company's own. */
+export const extra = sqliteTable(
+  "extra",
+  {
+    id: id(),
+    companyId: companyId(),
+    name: text("name").notNull(),
+    priceType: text("price_type", { enum: EXTRA_PRICE_TYPES }).notNull(),
+    price: integer("price").notNull(),
+    mandatory: integer("mandatory", { mode: "boolean" }).notNull().default(false),
+  },
+  (t) => [
+    index("extra_company_idx").on(t.companyId),
+    check("extra_price_type_check", oneOf(t.priceType, EXTRA_PRICE_TYPES)),
+    check("extra_price_check", sql`${col(t.price)} > 0`),
+  ],
 );

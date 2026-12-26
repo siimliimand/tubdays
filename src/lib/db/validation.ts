@@ -26,6 +26,7 @@ export const REFERRAL_TYPES = [
 ] as const;
 export const REFERRAL_CHANNELS = ["portal", "widget", "link", "manual", "api", "ai"] as const;
 export const OUTREACH_STATUSES = ["not_contacted", "emailed", "called", "claimed", "declined", "removed"] as const;
+export const EXTRA_PRICE_TYPES = ["per_booking", "per_day", "per_unit"] as const;
 export const PLACE_TYPES = ["county", "town", "area"] as const;
 export { COUNTY_CODES, type CountyCode };
 
