@@ -135,6 +135,17 @@ Turnstile secret: `npx wrangler secret put TURNSTILE_SECRET_KEY --env production
 Outside production the inquiry form emails no company or customer. To receive its mail on staging, set a test address:
 `npx wrangler secret put EMAIL_TEST_RECIPIENT --env staging`. Without it, inquiries are stored as not sent.
 
+## Company photos
+
+The Images binding (`IMAGES` in `wrangler.jsonc`, nothing to create) resizes each upload into two WebP files in `FILES`
+under `photos/`; the original is not kept. An upload is two transformations. The first 5,000 unique ones a month are
+included, then $0.50 per 1,000. Local development and tests use an offline simulator, so check real uploads on staging.
+
+**Photos are not in the database backup.** If the bucket is lost, companies have to upload them again.
+
+A complaint about a photo arrives at the contact address. Delete it on the company's admin page
+(`/admin/companies/<id>`): it leaves the pages and storage at once, though a browser may keep its copy for a day.
+
 ## Company emails
 
 Invitations (`/admin/outreach`) and the monthly statistics go from `noreply@uudised.tubdays.com` (`OUTREACH_FROM`).
