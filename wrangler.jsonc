@@ -10,7 +10,7 @@
   "account_id": "5315b7339d39766b62ddf237f30869c7",
   "compatibility_date": "2026-12-14",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "vinext/server/fetch-handler",
+  "main": "worker/index.ts",
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",
@@ -40,7 +40,9 @@
     { "binding": "DB", "database_name": "portal-local", "database_id": "local" }
   ],
   "r2_buckets": [
-    { "binding": "FILES", "bucket_name": "portal-files-local" }
+    { "binding": "FILES", "bucket_name": "portal-files-local" },
+    // Daily database exports. Private: no route of the site reads it.
+    { "binding": "BACKUPS", "bucket_name": "portal-backups-local" }
   ],
   "kv_namespaces": [
     { "binding": "CACHE", "id": "local" }
@@ -56,6 +58,8 @@
   "env": {
     "staging": {
       "routes": [{ "pattern": "staging.tubdays.com", "custom_domain": true }],
+      // Daily jobs (worker/jobs.ts), 01:00 UTC.
+      "triggers": { "crons": ["0 1 * * *"] },
       "vars": {
         "ENVIRONMENT": "staging",
         // Cloudflare Access, checked by /admin. Not secrets.
@@ -70,7 +74,8 @@
         { "binding": "DB", "database_name": "portal-staging", "database_id": "54077cf2-0c85-431f-9c1a-31e5fbb8c7bf" }
       ],
       "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "portal-files-staging", "jurisdiction": "eu" }
+        { "binding": "FILES", "bucket_name": "portal-files-staging", "jurisdiction": "eu" },
+        { "binding": "BACKUPS", "bucket_name": "portal-backups-staging", "jurisdiction": "eu" }
       ],
       "kv_namespaces": [
         { "binding": "CACHE", "id": "91a253713d844bb086d74b1ee83eb574" }
@@ -85,6 +90,8 @@
     },
     "production": {
       "routes": [{ "pattern": "tubdays.com", "custom_domain": true }],
+      // Daily jobs (worker/jobs.ts), 01:00 UTC.
+      "triggers": { "crons": ["0 1 * * *"] },
       "vars": {
         "ENVIRONMENT": "production",
         // Cloudflare Access, checked by /admin. Not secrets.
@@ -100,7 +107,8 @@
         { "binding": "DB", "database_name": "portal-production", "database_id": "bedadc99-97d8-4287-852b-d4aa3110aa7e" }
       ],
       "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "portal-files-production", "jurisdiction": "eu" }
+        { "binding": "FILES", "bucket_name": "portal-files-production", "jurisdiction": "eu" },
+        { "binding": "BACKUPS", "bucket_name": "portal-backups-production", "jurisdiction": "eu" }
       ],
       "kv_namespaces": [
         { "binding": "CACHE", "id": "ef36933ffe5447d2a4fc1991414998e3" }
