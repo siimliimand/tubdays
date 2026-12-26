@@ -18,6 +18,8 @@ export const DEFAULT_SENDER = "noreply@mail.example.invalid";
 export interface EmailEnv {
   EMAIL?: SendEmail;
   EMAIL_FROM?: string;
+  /** Sender of invitations and statistics, on a subdomain of its own. */
+  OUTREACH_FROM?: string;
 }
 
 /** Picks the Cloudflare transport when the `EMAIL` binding exists, otherwise the console transport. */
@@ -33,8 +35,11 @@ export function createSender(env: EmailEnv, transport: EmailTransport = selectTr
     if (typeof input.text !== "string" || input.text.trim() === "") {
       throw new EmailValidationError(`Email "${input.tag}" requires a non-empty plain-text body`);
     }
+    if (input.from !== undefined && (!input.from || input.from !== env.OUTREACH_FROM)) {
+      throw new EmailValidationError(`Email "${input.tag}" asks for a sender that is not configured`);
+    }
     try {
-      const { messageId } = await transport.send({ ...input, from });
+      const { messageId } = await transport.send({ ...input, from: input.from ?? from });
       return { ok: true, messageId };
     } catch (error) {
       throw new EmailSendError(describe(error), input.tag, { cause: error });

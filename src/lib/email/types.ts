@@ -5,6 +5,8 @@ export interface SendEmailInput {
   text: string;
   html?: string;
   replyTo?: string;
+  /** Another sender than the default. Only the configured `OUTREACH_FROM` is accepted. */
+  from?: string;
   /** Identifies the kind of email (e.g. "booking-confirmation") in logs and errors. */
   tag: string;
 }

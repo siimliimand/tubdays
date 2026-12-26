@@ -13,6 +13,30 @@ describe("validation", () => {
   });
 });
 
+describe("sender", () => {
+  const env = { EMAIL_FROM: "noreply@mail.test", OUTREACH_FROM: "noreply@news.test" };
+  const sent = () => ({ send: vi.fn().mockResolvedValue({ messageId: "1" }) }) satisfies EmailTransport;
+
+  it.each([
+    [undefined, "noreply@mail.test"],
+    ["noreply@news.test", "noreply@news.test"],
+  ])("sends from=%j as %s", async (from, expected) => {
+    const transport = sent();
+    await createSender(env, transport)({ ...input, from });
+    expect(transport.send).toHaveBeenCalledWith(expect.objectContaining({ from: expected }));
+  });
+
+  it.each([
+    [env, "someone@elsewhere.test"],
+    [env, ""],
+    [{ EMAIL_FROM: "noreply@mail.test" }, "noreply@news.test"],
+  ])("refuses a sender that is not the outreach one (%#)", async (configured, from) => {
+    const transport = sent();
+    await expect(createSender(configured, transport)({ ...input, from })).rejects.toBeInstanceOf(EmailValidationError);
+    expect(transport.send).not.toHaveBeenCalled();
+  });
+});
+
 describe("transport selection", () => {
   it("uses the Cloudflare binding when EMAIL is present", async () => {
     const binding = { send: vi.fn().mockResolvedValue({ messageId: "cf-1" }) } as unknown as SendEmail;

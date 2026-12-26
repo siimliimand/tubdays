@@ -2,6 +2,7 @@ import { cleanupAccounts } from "../src/lib/account/cleanup";
 import { runBackup } from "../src/lib/backup/job";
 import { createDb } from "../src/lib/db/client";
 import { deleteOldInquiries } from "../src/lib/inquiry/retention";
+import { sendStatsEmails } from "../src/lib/outreach/stats-job";
 
 /** Work that a cron runs. A change adds one entry to a list below; the job's code stays in `src/lib/`. */
 export interface JobContext {
@@ -18,6 +19,7 @@ export const DAILY_JOBS: DailyJob[] = [
   { name: "database-backup", run: runBackup },
   { name: "account-cleanup", run: ({ env, now }) => cleanupAccounts(createDb(env.DB), now) },
   { name: "inquiry-retention", run: deleteOldInquiries },
+  { name: "statistics-email", run: sendStatsEmails },
 ];
 
 /** The cron expression of the frequent jobs, as in `wrangler.jsonc`. */

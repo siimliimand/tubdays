@@ -123,6 +123,41 @@ Turnstile secret: `npx wrangler secret put TURNSTILE_SECRET_KEY --env production
 Outside production the inquiry form emails no company or customer. To receive its mail on staging, set a test address:
 `npx wrangler secret put EMAIL_TEST_RECIPIENT --env staging`. Without it, inquiries are stored as not sent.
 
+## Company emails
+
+Invitations (`/admin/outreach`) and the monthly statistics go from `noreply@uudised.tubdays.com` (`OUTREACH_FROM`).
+The subdomain is their own, so a spam complaint there does not touch login links or inquiries. Replies go to
+`info@tubdays.com`.
+
+Set up on 2026-12-26 (account-wide or per environment, as noted):
+
+1. **Sending subdomain** `uudised.tubdays.com`: `npx wrangler email sending enable uudised.tubdays.com`. SPF, DKIM and
+   DMARC (`p=reject`) records were added automatically.
+2. **`LINK_KEY`**, which signs the opt-out links, set on staging and production. A copy of both is in the git-ignored
+   `.env.link-keys`; move it to the password manager. For local development put any `LINK_KEY` in `.dev.vars`.
+
+   ```bash
+   openssl rand -base64 32                              # keep a copy
+   npx wrangler secret put LINK_KEY --env staging       # and --env production
+   ```
+
+   Changing it breaks the opt-out links of every email already sent. Without it nothing is sent.
+3. **Contact address.** Email Routing is on for `tubdays.com`, and the rule "Portal contact address" forwards
+   `info@tubdays.com` to the owner's mailbox (`npx wrangler email routing rules list tubdays.com`). Other addresses
+   are dropped.
+
+Still to do in each environment before its first email:
+`npx wrangler d1 migrations apply DB --env staging --remote` (then production).
+
+Outside production both emails go to `EMAIL_TEST_RECIPIENT` or nowhere: without it `/admin/outreach` refuses to send
+and the statistics job sends nothing.
+
+Before the first real invitation: a lawyer's review of the text and of `/privaatsus`, and the portal owner's legal
+name and registry code in the sender line (`outreach.email.sender` in `src/lib/i18n/et.ts`). Send a few first and
+check in the received message's headers that SPF, DKIM and DMARC pass and that it did not land in spam.
+
+The statistics email is sent by the daily job on the 1st of a month; one that failed is tried again up to the 7th.
+
 ## Backups
 
 A daily job (`worker/jobs.ts`, cron `0 1 * * *` UTC in staging and production) writes every application table to
@@ -179,6 +214,10 @@ Domain `tubdays.com`, sender `noreply@mail.tubdays.com`. State on 2026-12-26:
 - [x] **Email Sending** enabled for `mail.tubdays.com` (`npx wrangler email sending enable mail.tubdays.com`);
   SPF, DKIM and DMARC (`p=reject`) records were added automatically. A new domain rejects sends for a few minutes.
 - [x] **Test email from staging** accepted for delivery to the owner's address.
+- [x] **Company emails**: sending on `uudised.tubdays.com`, `LINK_KEY`, forwarding of `info@tubdays.com`. See
+  [Company emails](#company-emails).
+- [ ] **Company emails checked** on staging: SPF, DKIM and DMARC pass and a reply to `info@tubdays.com` arrives.
+  A test email sent with wrangler reached the owner on 2026-12-26.
 - [x] **Cloudflare Access**: "Portal admin" covers `staging.tubdays.com/admin` and "Portal admin (production)" covers
   `tubdays.com/admin`. Keep one application per hostname: with both in one, login redirected to the hostname without DNS
   (NXDOMAIN). Both use the policy "Portal owner only" (the owner's email), One-time PIN login.
