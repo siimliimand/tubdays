@@ -19,7 +19,7 @@ The public Estonian pages of the directory: home, place, company and price guide
 - **THEN** it redirects permanently; any other unknown slug returns 404
 
 ### Requirement: Company page
-`/rendifirma/<slug>` SHALL show the name, description, base location, service area on a map, products, price per the display rule, a data badge ("Andmed kinnitatud" or "Avalikest allikatest") with the last checked date, contact actions, and how to claim or correct the page.
+`/rendifirma/<slug>` SHALL show the name, description, base location, service area on a map, products, price per the display rule, a data badge ("Andmed kinnitatud" or "Avalikest allikatest") with the last checked date, contact actions, and how to claim or correct the page: a link to `/noua/<slug>` for an unclaimed company and to `/sisene` for a claimed one.
 
 #### Scenario: Unclaimed company with a public price
 - **WHEN** the company has a current public price
@@ -28,6 +28,10 @@ The public Estonian pages of the directory: home, place, company and price guide
 #### Scenario: No phone number in the HTML
 - **WHEN** the company has a phone number
 - **THEN** the number does not appear anywhere in the page source
+
+#### Scenario: Claim link
+- **WHEN** the company is unclaimed
+- **THEN** the page links to `/noua/<slug>`
 
 ### Requirement: Price guide
 `/tynni-rendi-hinnad` SHALL summarise current public "from" prices by product type, and SHALL show figures for a type only when at least three companies have one.

@@ -1,0 +1,104 @@
+/**
+ * What a linked user changes. Callers have checked that the company is editable by this user, and
+ * expire the directory cache afterwards. Each write records the values from before it.
+ */
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { saveOffer, type WriteResult } from "@/lib/admin/companies";
+import type { OfferInput } from "@/lib/admin/forms";
+import type { CompanyDetail } from "@/lib/admin/queries";
+import { company, companyAudit, companyUser, publicPrice } from "@/lib/db/schema";
+import type { LocalDate } from "@/lib/pricing";
+import { shownPrices } from "./completeness";
+import type { AccountDb } from "./db";
+import { CONTACT_FIELDS, type ContactInput } from "./forms";
+import { companySource } from "./source";
+import { TERMS_VERSION } from "./terms";
+
+const audit = (db: AccountDb, companyId: string, userId: string, action: string, previous: unknown, now: Date) =>
+  db.insert(companyAudit).values({ companyId, userId, action, previous, createdAt: now.toISOString() });
+
+export async function acceptTerms(db: AccountDb, companyId: string, userId: string, now = new Date()) {
+  await db
+    .update(companyUser)
+    .set({ termsVersion: TERMS_VERSION, termsAcceptedAt: now.toISOString() })
+    .where(
+      and(eq(companyUser.companyId, companyId), eq(companyUser.userId, userId), isNull(companyUser.termsVersion)),
+    );
+}
+
+export async function saveContacts(
+  db: AccountDb,
+  detail: CompanyDetail,
+  userId: string,
+  input: ContactInput,
+  today: LocalDate,
+  now = new Date(),
+) {
+  const { id } = detail.company;
+  const previous = Object.fromEntries(CONTACT_FIELDS.map((field) => [field, detail.company[field]]));
+  await db.batch([
+    db
+      .update(company)
+      .set({ ...input, lastCheckedAt: today, updatedAt: now.toISOString() })
+      .where(eq(company.id, id)),
+    audit(db, id, userId, "details", previous, now),
+  ]);
+}
+
+const offerOf = ({ products, prices, areas, delivery }: CompanyDetail) => ({ products, prices, areas, delivery });
+
+export async function saveCompanyOffer(
+  db: AccountDb,
+  detail: CompanyDetail,
+  userId: string,
+  input: OfferInput,
+  today: LocalDate,
+  now = new Date(),
+): Promise<WriteResult> {
+  const { id } = detail.company;
+  const result = await saveOffer(db, id, input, now);
+  if (!result.ok) return result;
+  await db.batch([
+    db.update(company).set({ lastCheckedAt: today }).where(eq(company.id, id)),
+    audit(db, id, userId, "offer", offerOf(detail), now),
+  ]);
+  return result;
+}
+
+/** "Still correct": the prices visitors can be shown become checked today, by the company. */
+export async function confirmPrices(
+  db: AccountDb,
+  detail: CompanyDetail,
+  userId: string,
+  today: LocalDate,
+  now = new Date(),
+) {
+  const { id, slug } = detail.company;
+  const ids = shownPrices(detail).map((price) => price.id);
+  if (!ids.length) return;
+  await db.batch([
+    db
+      .update(publicPrice)
+      .set({ checkedAt: today, sourceUrl: companySource(slug) })
+      .where(and(eq(publicPrice.companyId, id), inArray(publicPrice.id, ids))),
+    db.update(company).set({ lastCheckedAt: today, updatedAt: now.toISOString() }).where(eq(company.id, id)),
+    audit(db, id, userId, "confirm_prices", { prices: detail.prices }, now),
+  ]);
+}
+
+/** Removes every price, so the page asks visitors to ask for it. Takes effect at once. */
+export async function hidePrices(db: AccountDb, detail: CompanyDetail, userId: string, now = new Date()) {
+  const { id, priceStatus } = detail.company;
+  await db.batch([
+    db.delete(publicPrice).where(eq(publicPrice.companyId, id)),
+    db
+      .update(company)
+      .set({
+        // Confirmed and bookable prices come from somewhere else.
+        priceStatus: priceStatus === "public_from" ? "none" : priceStatus,
+        updatedAt: now.toISOString(),
+      })
+      .where(eq(company.id, id)),
+    audit(db, id, userId, "hide_prices", { prices: detail.prices }, now),
+  ]);
+}

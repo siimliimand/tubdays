@@ -1,3 +1,4 @@
+import { isCompanySupplied } from "@/lib/account/source";
 import { formatDate, formatEuro, message } from "@/lib/directory/format";
 import type { PriceDisplay } from "@/lib/pricing";
 
@@ -10,7 +11,9 @@ export function PriceText({ price }: { price: PriceDisplay }) {
       <p className="text-lg font-semibold">{message("directory.price.from", { price: formatEuro(amount) })}</p>
       {source && checkedAt && (
         <p className="text-xs text-zinc-500">
-          {message("directory.price.source", { source: hostname(source), date: formatDate(checkedAt) })}
+          {isCompanySupplied(source)
+            ? message("account.price.supplied", { date: formatDate(checkedAt) })
+            : message("directory.price.source", { source: hostname(source), date: formatDate(checkedAt) })}
         </p>
       )}
     </div>
