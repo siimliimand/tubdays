@@ -247,6 +247,26 @@ file when the database or the history is gone.
 4. Deploy, so that the Worker uses the new database. Everyone has to sign in again.
 5. Delete the downloaded file: it contains personal data.
 
+## Operator summary
+
+The last daily job emails what needs attention: a job that failed or stopped, pending removal requests and manual
+claims, inquiries that failed to send and calendars that have not been read for over 24 hours. On a quiet day nothing
+is sent. On Mondays the email always goes, with the week's counts, so **a Monday without it means the cron or the
+email is broken**. It holds counts, job names and `/admin` links, no personal data.
+
+Set the recipient once per environment. It is a secret so that the address is not committed. Without it nothing is
+sent and the Worker logs say so once a run.
+
+```bash
+npx wrangler secret put OPERATOR_EMAIL --env production   # and --env staging
+```
+
+Outside production the email goes to `EMAIL_TEST_RECIPIENT` instead, so set both on staging; without the test address
+nothing is sent. To run it now, trigger the daily cron as under [Backups](#backups).
+
+Job runs are counted per day in `job_run` and kept for 90 days. The full error of a failed job is only in the Worker
+logs.
+
 ## Dashboard settings
 
 Domain `tubdays.com`, sender `noreply@mail.tubdays.com`. State on 2026-12-26:

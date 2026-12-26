@@ -772,6 +772,21 @@ export const et = {
   "reminder.email.calendar.subject": "{company}: kalendri lugemine ei õnnestu",
   "reminder.email.calendar.text": "Neid ettevõtte {company} kalendreid pole üle 24 tunni õnnestunud lugeda:",
   "reminder.email.calendar.action": "Kuni lugemine ei õnnestu, ei näita portaal nende kalendrite järgi vabu aegu. Kontrollige kalendri linki lehe halduses: {url}",
+  "summary.subject.attention": "Vajab tähelepanu: {count}",
+  "summary.subject.ok": "Kõik on korras",
+  "summary.attention": "Vajab tähelepanu:",
+  "summary.ok": "Kõik on korras, miski ei vaja tähelepanu.",
+  "summary.job.failed": "Töö {job} ebaõnnestus. Kordi: {count}, viga: {error}.",
+  "summary.job.missed": "Töö {job} pole üle 26 tunni käinud.",
+  "summary.removals": "Ootel eemaldamistaotlusi: {count}, vanima vanus päevades: {days}. Tähtaeg on 2 tööpäeva.",
+  "summary.manualClaims": "Ootel käsitsi ülevõtmise taotlusi: {count}, vanima vanus päevades: {days}.",
+  "summary.inquiries": "Viimase 24 tunni jooksul saatmata jäänud päringuid: {count}.",
+  "summary.feeds": "Üle 24 tunni lugemata kalendreid: {count}.",
+  "summary.week.heading": "Viimased 7 päeva ja hinnad:",
+  "summary.week.inquiries": "Uusi päringuid: {count}",
+  "summary.week.claims": "Uusi ülevõtmistaotlusi: {count}",
+  "summary.week.pricesDue": "Ülevaatamist ootavaid hindu: {count}",
+  "summary.week.pricesHidden": "Aegumise tõttu peidetud hindu: {count}",
 } as const;
 
 export type MessageKey = keyof typeof et;
