@@ -19,6 +19,17 @@ all offer secret ICS URLs. Feeds are polled by a cron Worker every 10–15 minut
 6. **Fixtures:** collect anonymised sample feeds (Google, Apple, Outlook exports) as test fixtures; never commit real customer data.
 7. Same shared minimal `vitest.config.ts` rule as add-pricing-engine.
 
+## Implementation notes
+
+- `ical.js` 2.2.1 runs in the Workers runtime (checked: parsing, `VTIMEZONE` offsets, rule expansion). About 23 kB gzipped.
+- Each `VEVENT` is parsed on its own, keeping only the properties needed, so one broken event cannot fail the feed and descriptions are never parsed. A calendar without `END:VCALENDAR` is `NOT_ICAL`, because a cut-off feed would look free.
+- `ical.js` retries a rule that never matches (30 February) without end. Expansion stops at the window's end year and after a fixed number of steps; `VTIMEZONE`s with non-yearly rules are ignored in favour of `Intl`.
+- The 5,000 cap counts recurring occurrences that overlap the window, so old series do not use it up.
+- Redirects are followed by hand, so that every hop passes the URL checks.
+- Time zone conversion is shared with the availability engine (`wallToUtc`).
+- Not expanded, with a warning: `RDATE`, `RANGE=THISANDFUTURE`, sub-daily rules, `BYWEEKNO`, `BYYEARDAY`.
+- The fixtures are hand-written imitations; real Google, Apple and Outlook exports still need to be collected and tried.
+
 ## Risks / Trade-offs
 
 - [ical.js bundle size/CPU in Workers] → Measure; the polling job runs in a cron/queue consumer, not in page requests.

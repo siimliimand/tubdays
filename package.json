@@ -24,6 +24,7 @@
   "dependencies": {
     "@vinext/cloudflare": "^1.5.1",
     "drizzle-orm": "^0.45.4",
+    "ical.js": "^2.2.1",
     "leaflet": "^1.9.4",
     "next": "16.5.1",
     "papaparse": "^5.7.2",
