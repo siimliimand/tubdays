@@ -1,4 +1,5 @@
 /** Filtering and sorting of an already ranked list. Best match is the input order (`rankCompanies`). */
+import type { Availability } from "@/lib/calendar/types";
 import type { DirectoryCompany, RankedCompany } from "@/lib/directory/types";
 import type { PriceDisplay } from "@/lib/pricing";
 import type { SearchQuery } from "./params";
@@ -45,4 +46,24 @@ export function searchResults(
   if (query.sort === "price") results.sort(byValue((r) => shownAmount(r.price)));
   if (query.sort === "distance") results.sort(byValue((r) => r.distanceKm));
   return results;
+}
+
+/**
+ * Adds each company's availability for the chosen days. With `onlyFree`, booked and unknown ones
+ * are left out and `unknown` says how many of the left out are not known.
+ */
+export function withAvailability(
+  results: readonly SearchResult[],
+  availability: ReadonlyMap<string, Availability>,
+  onlyFree: boolean,
+): { results: (SearchResult & { availability: Availability })[]; unknown: number } {
+  const all = results.map((result) => ({
+    ...result,
+    availability: availability.get(result.company.slug) ?? ("unknown" as const),
+  }));
+  if (!onlyFree) return { results: all, unknown: 0 };
+  return {
+    results: all.filter((result) => result.availability === "free"),
+    unknown: all.filter((result) => result.availability === "unknown").length,
+  };
 }

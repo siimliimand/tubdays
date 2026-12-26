@@ -1,4 +1,5 @@
 import { cleanupAccounts } from "../src/lib/account/cleanup";
+import { syncFeeds } from "../src/lib/calendar/sync";
 import { runBackup } from "../src/lib/backup/job";
 import { createDb } from "../src/lib/db/client";
 import { deleteOldInquiries } from "../src/lib/inquiry/retention";
@@ -26,7 +27,7 @@ export const DAILY_JOBS: DailyJob[] = [
 export const FREQUENT_CRON = "*/15 * * * *";
 
 /** Run by {@link FREQUENT_CRON}. */
-export const FREQUENT_JOBS: DailyJob[] = [];
+export const FREQUENT_JOBS: DailyJob[] = [{ name: "calendar-sync", run: (context) => syncFeeds(context) }];
 
 /** The jobs of a cron trigger. Any expression but the frequent one is the daily run. */
 export const jobsFor = (cron: string): DailyJob[] => (cron === FREQUENT_CRON ? FREQUENT_JOBS : DAILY_JOBS);

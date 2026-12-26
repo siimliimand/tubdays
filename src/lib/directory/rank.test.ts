@@ -37,6 +37,15 @@ describe("rankCompanies", () => {
     expect(rankCompanies(companies)[0]).not.toHaveProperty("distanceKm");
   });
 
+  it("puts known availability after completeness and before the slug", () => {
+    const companies = [
+      fixtureCompany("a"),
+      fixtureCompany("b", { availabilityKnown: true }),
+      fixtureCompany("c", { description: "Kirjeldus" }),
+    ];
+    expect(slugs(companies)).toEqual(["c", "b", "a"]);
+  });
+
   it("does not depend on the input order", () => {
     const companies = [
       fixtureCompany("a", { base: at(10) }),

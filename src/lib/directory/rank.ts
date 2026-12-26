@@ -24,6 +24,7 @@ function compare(a: RankedCompany, b: RankedCompany): number {
     (a.distanceKm ?? 0) - (b.distanceKm ?? 0) ||
     Number(b.company.verified) - Number(a.company.verified) ||
     completeness(b.company) - completeness(a.company) ||
+    Number(b.company.availabilityKnown) - Number(a.company.availabilityKnown) ||
     (a.company.slug < b.company.slug ? -1 : a.company.slug > b.company.slug ? 1 : 0)
   );
 }

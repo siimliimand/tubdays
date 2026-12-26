@@ -5,12 +5,16 @@ import { CompanyCard } from "@/components/company/CompanyCard";
 import { MapPanel } from "@/components/search/MapPanel";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchFilters } from "@/components/search/SearchFilters";
+import { availabilityBySlug } from "@/lib/calendar/queries";
+import { createDb } from "@/lib/db/client";
 import { getDirectoryCompanies, priceFor, rankCompanies } from "@/lib/directory";
 import { SITE, toMetadata } from "@/lib/directory/site";
 import { estonianDate } from "@/lib/directory/today";
+import { getBinding } from "@/lib/env";
+import { message } from "@/lib/directory/format";
 import { t } from "@/lib/i18n";
 import { EMPTY_QUERY, parseSearchParams, searchUrl } from "@/lib/search/params";
-import { searchResults } from "@/lib/search/results";
+import { searchResults, withAvailability } from "@/lib/search/results";
 import { pageMeta, PATHS } from "@/lib/seo";
 import { getTilesUrl } from "@/lib/tiles/url";
 
@@ -32,12 +36,21 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
 
 async function Search({ searchParams }: { searchParams: SearchParams }) {
   // Awaited first: everything after it, today's date and the tile file included, is per request.
-  const query = parseSearchParams(await searchParams);
+  const params = await searchParams;
   const companies = await getDirectoryCompanies();
   const now = estonianDate();
-  const results = searchResults(rankCompanies(companies, query.point), query, (company) =>
+  const query = parseSearchParams(params, now);
+  const found = searchResults(rankCompanies(companies, query.point), query, (company) =>
     priceFor(company, now, query.type),
   );
+  const range = query.date && { from: query.date, to: query.until ?? query.date };
+  const { results, unknown } = range
+    ? withAvailability(
+        found,
+        await availabilityBySlug(createDb(getBinding("DB")), range, new Date(), query.type),
+        query.onlyFree,
+      )
+    : { results: found.map((result) => ({ ...result, availability: undefined })), unknown: 0 };
   const filtered = results.length === 0 && companies.length > 0;
 
   return (
@@ -53,7 +66,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
           t("search.location.none")
         )}
       </p>
-      <SearchFilters query={query} />
+      <SearchFilters query={query} today={now} />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="lg:order-2">
@@ -74,11 +87,19 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
               {t("directory.nav.ranking")}
             </Link>
           </p>
+          {query.onlyFree && unknown > 0 && <p className="text-sm">{message("calendar.search.unknown", { count: unknown })}</p>}
           {filtered && (
             <p>
               {t("search.results.noMatch")}{" "}
               <Link
-                href={searchUrl({ ...EMPTY_QUERY, label: query.label, point: query.point, sort: query.sort })}
+                href={searchUrl({
+                  ...EMPTY_QUERY,
+                  label: query.label,
+                  point: query.point,
+                  sort: query.sort,
+                  date: query.date,
+                  until: query.until,
+                })}
                 className="underline underline-offset-4"
               >
                 {t("search.results.clearFilters")}
@@ -87,9 +108,15 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
           )}
           {companies.length === 0 && <p>{t("search.results.empty")}</p>}
           <ol className="flex flex-col gap-3">
-            {results.map(({ company, price, distanceKm, covered }) => (
+            {results.map(({ company, price, distanceKm, covered, availability }) => (
               <li key={company.slug}>
-                <CompanyCard company={company} price={price} distanceKm={distanceKm} covered={covered} />
+                <CompanyCard
+                  company={company}
+                  price={price}
+                  distanceKm={distanceKm}
+                  covered={covered}
+                  availability={availability}
+                />
               </li>
             ))}
           </ol>

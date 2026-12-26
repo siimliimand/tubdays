@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useOptimistic, useState } from "react";
+import type { LocalDate } from "@/lib/pricing/types";
 import { PRODUCT_TYPES } from "@/lib/search/constants";
 import { t } from "@/lib/i18n";
 import { searchUrl, SORT_PARAMS, type SearchQuery, type SortOrder } from "@/lib/search/params";
@@ -9,7 +10,7 @@ import { searchUrl, SORT_PARAMS, type SearchQuery, type SortOrder } from "@/lib/
 const SELECT = "rounded-md border border-zinc-300 bg-background px-3 py-2 dark:border-zinc-700";
 
 /** Filters and sorting of the results page. The URL is the state, so a change replaces it. */
-export function SearchFilters({ query }: { query: SearchQuery }) {
+export function SearchFilters({ query, today }: { query: SearchQuery; today: LocalDate }) {
   const router = useRouter();
   // The controls show the new choice at once, while the server renders the results.
   const [shown, setShown] = useOptimistic(query);
@@ -61,6 +62,33 @@ export function SearchFilters({ query }: { query: SearchQuery }) {
         />
         {t("search.filters.selfPickup")}
       </label>
+      <DateInput
+        name="date"
+        label={t("calendar.search.date")}
+        value={shown.date}
+        min={today}
+        onChange={(date) => update({ date, until: date && shown.until, onlyFree: Boolean(date) && shown.onlyFree })}
+      />
+      {shown.date && (
+        <>
+          <DateInput
+            name="until"
+            label={t("calendar.search.until")}
+            value={shown.until}
+            min={shown.date}
+            onChange={(until) => update({ until })}
+          />
+          <label className="flex items-center gap-2">
+            <input
+              name="onlyFree"
+              type="checkbox"
+              checked={shown.onlyFree}
+              onChange={(event) => update({ onlyFree: event.target.checked })}
+            />
+            {t("calendar.search.onlyFree")}
+          </label>
+        </>
+      )}
       <label className="flex items-center gap-2">
         {t("search.sort.label")}
         <select
@@ -78,5 +106,47 @@ export function SearchFilters({ query }: { query: SearchQuery }) {
       </label>
       {!hasLocation && <p className="w-full text-zinc-500">{t("search.filters.needsLocation")}</p>}
     </fieldset>
+  );
+}
+
+/**
+ * A typed date passes through unfinished values such as the year 0002, so the field keeps its own
+ * text and reports only an empty value or a date from `min` on.
+ */
+function DateInput({
+  name,
+  label,
+  value,
+  min,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  value?: LocalDate;
+  min: LocalDate;
+  onChange: (value: LocalDate | undefined) => void;
+}) {
+  const given: string = value ?? "";
+  const [draft, setDraft] = useState({ given, text: given });
+  // The URL changed, e.g. through the back button.
+  if (draft.given !== given) setDraft({ given, text: given });
+
+  return (
+    <label className="flex items-center gap-2">
+      {label}
+      <input
+        type="date"
+        name={name}
+        className={SELECT}
+        value={draft.text}
+        min={min}
+        onChange={(event) => {
+          const text = event.target.value;
+          setDraft({ given, text });
+          if (!text) onChange(undefined);
+          else if (text >= min) onChange(text as LocalDate);
+        }}
+      />
+    </label>
   );
 }

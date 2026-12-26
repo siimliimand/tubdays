@@ -6,6 +6,7 @@
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
+import { withAvailabilityKnown } from "@/lib/calendar/queries";
 import { createDb } from "@/lib/db/client";
 import { getBinding } from "@/lib/env";
 import { readCompanies, readPlaceContent } from "./read";
@@ -22,7 +23,8 @@ async function cachedCompanies(): Promise<DirectoryCompany[]> {
   "use cache";
   cacheTag(DIRECTORY_CACHE_TAG);
   cacheLife(LIFETIME);
-  return readCompanies(createDb(getBinding("DB")));
+  const db = createDb(getBinding("DB"));
+  return withAvailabilityKnown(db, await readCompanies(db), new Date());
 }
 
 async function cachedPlaceContent(): Promise<Record<string, string>> {

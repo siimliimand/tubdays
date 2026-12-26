@@ -158,6 +158,23 @@ check in the received message's headers that SPF, DKIM and DMARC pass and that i
 
 The statistics email is sent by the daily job on the 1st of a month; one that failed is tried again up to the 7th.
 
+## Calendar links
+
+Companies' calendar links are stored encrypted with `FEED_KEY`, 32 random bytes in base64, one per environment:
+
+```bash
+openssl rand -base64 32                                   # keep a copy in the password manager
+npx wrangler secret put FEED_KEY --env production         # and --env staging
+```
+
+For local development put `FEED_KEY=...` in `.dev.vars`. Without the key no calendar can be added or read. If it is
+lost or changed, the stored links can't be read and companies have to paste them again, so keep the copy outside
+Cloudflare.
+
+A second cron (`*/15 * * * *`, staging and production) reads up to 20 calendars per run, least recently tried first.
+A cron that runs more often than hourly has 30 s of CPU time on Workers Paid; a run stops early at about half of that
+and the next one carries on. `/admin/calendars` shows how many claimed companies have a working calendar.
+
 ## Backups
 
 A daily job (`worker/jobs.ts`, cron `0 1 * * *` UTC in staging and production) writes every application table to

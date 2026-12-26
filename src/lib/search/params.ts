@@ -1,10 +1,12 @@
 /**
- * The URL is the search state: `/otsi?asukoht=&lat=&lng=&mk=&tyyp=&tarne=1&ise=1&sort=`.
+ * The URL is the search state: `/otsi?asukoht=&lat=&lng=&mk=&tyyp=&tarne=1&ise=1&sort=&kuupaev=&kuni=&vaba=1`.
  * It holds a settlement name and rounded coordinates, never a street address.
  */
 import type { ProductType } from "@/lib/db/validation";
 import { PLACES } from "@/data/places-ee";
 import { countyOf } from "@/lib/geo/places";
+import { isLocalDate } from "@/lib/pricing/dates";
+import type { LocalDate } from "@/lib/pricing/types";
 import { COUNTY_CODES, type AddressSuggestion, type CustomerPoint, type Point } from "@/lib/geo/types";
 import { PATHS } from "@/lib/seo/url";
 import { PRODUCT_TYPES } from "./constants";
@@ -31,9 +33,15 @@ export interface SearchQuery {
   selfPickup: boolean;
   /** `distance` needs `point`. */
   sort: SortOrder;
+  /** First day availability is asked for. */
+  date?: LocalDate;
+  /** Last day, when after `date`. */
+  until?: LocalDate;
+  /** Needs `date`. */
+  onlyFree: boolean;
 }
 
-export const EMPTY_QUERY: SearchQuery = { delivers: false, selfPickup: false, sort: "best" };
+export const EMPTY_QUERY: SearchQuery = { delivers: false, selfPickup: false, sort: "best", onlyFree: false };
 
 export function roundCoordinate(value: number): number {
   return Number(value.toFixed(COORDINATE_DECIMALS));
@@ -61,11 +69,21 @@ function parsePoint(get: (key: string) => string): CustomerPoint | undefined {
   return { ...point, countyCode: county ?? countyOf(point) };
 }
 
-/** Missing and unknown values are ignored, so any URL gives a usable search. */
-export function parseSearchParams(params: RawParams): SearchQuery {
+/** A real date, and with `today` not one before it. */
+function parseDay(value: string, today?: LocalDate): LocalDate | undefined {
+  return isLocalDate(value) && (!today || value >= today) ? value : undefined;
+}
+
+/**
+ * Missing and unknown values are ignored, so any URL gives a usable search. Give `today` (in Tallinn)
+ * to ignore past dates.
+ */
+export function parseSearchParams(params: RawParams, today?: LocalDate): SearchQuery {
   const get = reader(params);
   const point = parsePoint(get);
   const sort = (Object.keys(SORT_PARAMS) as SortOrder[]).find((key) => SORT_PARAMS[key] === get("sort")) ?? "best";
+  const date = parseDay(get("kuupaev"), today);
+  const until = date && parseDay(get("kuni"), today);
   return {
     label: (point && get("asukoht").trim().slice(0, MAX_LABEL_LENGTH)) || undefined,
     point,
@@ -73,10 +91,14 @@ export function parseSearchParams(params: RawParams): SearchQuery {
     delivers: point !== undefined && get("tarne") === "1",
     selfPickup: get("ise") === "1",
     sort: sort === "distance" && !point ? "best" : sort,
+    date,
+    until: date && until && until > date ? until : undefined,
+    onlyFree: date !== undefined && get("vaba") === "1",
   };
 }
 
-export function searchUrl({ label, point, type, delivers, selfPickup, sort }: SearchQuery): string {
+export function searchUrl(query: SearchQuery): string {
+  const { label, point, type, delivers, selfPickup, sort, date, until, onlyFree } = query;
   const params = new URLSearchParams();
   if (point) {
     if (label) params.set("asukoht", label);
@@ -89,8 +111,13 @@ export function searchUrl({ label, point, type, delivers, selfPickup, sort }: Se
   if (selfPickup) params.set("ise", "1");
   const sortParam = SORT_PARAMS[sort];
   if (sortParam && (sort !== "distance" || point)) params.set("sort", sortParam);
-  const query = params.toString();
-  return query ? `${PATHS.search}?${query}` : PATHS.search;
+  if (date) {
+    params.set("kuupaev", date);
+    if (until && until > date) params.set("kuni", until);
+    if (onlyFree) params.set("vaba", "1");
+  }
+  const search = params.toString();
+  return search ? `${PATHS.search}?${search}` : PATHS.search;
 }
 
 /**

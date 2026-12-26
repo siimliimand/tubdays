@@ -1,6 +1,7 @@
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { localDate } from "@/lib/pricing";
 import { EMPTY_QUERY, type SearchQuery } from "@/lib/search/params";
 import { MapPanel, WIDE_SCREEN } from "./MapPanel";
 import { SearchFilters } from "./SearchFilters";
@@ -48,11 +49,12 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
+const TODAY = localDate("2027-03-10");
 const LOCATED: SearchQuery = { ...EMPTY_QUERY, point: { lat: 58.38, lng: 26.72 }, selfPickup: true };
 
 describe("SearchFilters", () => {
   it("replaces the URL, keeping the location and other filters", async () => {
-    await render(<SearchFilters query={LOCATED} />);
+    await render(<SearchFilters query={LOCATED} today={TODAY} />);
     await select("type", "sauna");
     expect(replace).toHaveBeenLastCalledWith("/otsi?lat=58.38&lng=26.72&tyyp=sauna&ise=1", { scroll: false });
     await click(control("delivers"));
@@ -62,10 +64,40 @@ describe("SearchFilters", () => {
   });
 
   it("offers nothing that needs a location when there is none", async () => {
-    await render(<SearchFilters query={EMPTY_QUERY} />);
+    await render(<SearchFilters query={EMPTY_QUERY} today={TODAY} />);
     expect(control<HTMLInputElement>("delivers").disabled).toBe(true);
     expect(container.querySelector<HTMLOptionElement>('option[value="distance"]')!.disabled).toBe(true);
     expect(container.textContent).toContain("vali asukoht");
+  });
+});
+
+describe("SearchFilters dates", () => {
+  async function type(name: string, value: string) {
+    const element = control<HTMLInputElement>(name);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(element, value);
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  it("shows the filter and the last day only with a date", async () => {
+    await render(<SearchFilters query={EMPTY_QUERY} today={TODAY} />);
+    expect(control("onlyFree")).toBeNull();
+    expect(control("until")).toBeNull();
+  });
+
+  it("puts the date in the URL once it is today or later", async () => {
+    await render(<SearchFilters query={EMPTY_QUERY} today={TODAY} />);
+    await type("date", "0002-03-20");
+    expect(replace).not.toHaveBeenCalled();
+    await type("date", "2027-03-20");
+    expect(replace).toHaveBeenLastCalledWith("/otsi?kuupaev=2027-03-20", { scroll: false });
+  });
+
+  it("filters by free", async () => {
+    await render(<SearchFilters query={{ ...EMPTY_QUERY, date: localDate("2027-03-20") }} today={TODAY} />);
+    await click(control("onlyFree"));
+    expect(replace).toHaveBeenLastCalledWith("/otsi?kuupaev=2027-03-20&vaba=1", { scroll: false });
   });
 });
 

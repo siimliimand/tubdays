@@ -27,9 +27,13 @@ export default function RankingPage() {
         <li>
           <strong>Andmete täielikkus:</strong> kirjeldus, kontakt, koduleht, hind, teeninduspiirkond ja tooted.
         </li>
+        <li>
+          <strong>Saadavus on teada:</strong> firma on ühendanud kalendri, mida portaal on viimase ööpäeva jooksul
+          tervikuna lugenud. Loeb ainult see, kas saadavus on teada, mitte see, kas firma on vaba või hõivatud.
+        </li>
       </ol>
       <p>
-        Kui kõik neli on võrdsed, järjestame lehe aadressi tähestiku järgi. Kui asukohta pole valitud, jäävad tarne ja
+        Kui kõik viis on võrdsed, järjestame lehe aadressi tähestiku järgi. Kui asukohta pole valitud, jäävad tarne ja
         kaugus arvestamata.
       </p>
       <h2>Kohta ei saa osta</h2>

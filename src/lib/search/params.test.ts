@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { localDate } from "@/lib/pricing";
 import { EMPTY_QUERY, locationFromSuggestion, parseSearchParams, searchUrl, type SearchQuery } from "./params";
 
 const TARTU = { lat: 58.38, lng: 26.722, countyCode: "EE-79" as const };
@@ -14,6 +15,7 @@ describe("parseSearchParams", () => {
       delivers: true,
       selfPickup: true,
       sort: "price",
+      onlyFree: false,
     });
   });
 
@@ -76,6 +78,7 @@ describe("searchUrl", () => {
       delivers: true,
       selfPickup: true,
       sort: "distance",
+      onlyFree: false,
     };
     expect(parseSearchParams(new URL(searchUrl(query), "https://x.test").searchParams)).toEqual(query);
   });
@@ -98,5 +101,37 @@ describe("locationFromSuggestion", () => {
   it("uses the county name, or nothing, when there is no settlement", () => {
     expect(locationFromSuggestion({ ...suggestion, settlement: "" }).label).toBe("Tartu maakond");
     expect(locationFromSuggestion({ ...suggestion, settlement: "", countyCode: undefined }).label).toBeUndefined();
+  });
+});
+
+describe("dates", () => {
+  const today = localDate("2027-03-10");
+  const dates = (query: string) => {
+    const { date, until, onlyFree } = parseSearchParams(new URLSearchParams(query), today);
+    return { date, until, onlyFree };
+  };
+  const none = { date: undefined, until: undefined, onlyFree: false };
+
+  it("reads the first and last day and the filter", () => {
+    expect(dates("kuupaev=2027-03-10&kuni=2027-03-12&vaba=1")).toEqual({
+      date: "2027-03-10",
+      until: "2027-03-12",
+      onlyFree: true,
+    });
+  });
+
+  it.each(["kuupaev=2027-03-09", "kuupaev=2027-02-30", "kuupaev=homme", "kuni=2027-03-12&vaba=1"])(
+    "ignores a past date, a bad one and what needs a date: %s",
+    (query) => expect(dates(query)).toEqual(none),
+  );
+
+  it("drops a last day that is not after the first", () => {
+    expect(dates("kuupaev=2027-03-12&kuni=2027-03-11").until).toBeUndefined();
+    expect(dates("kuupaev=2027-03-12&kuni=2027-03-12").until).toBeUndefined();
+  });
+
+  it("keeps the dates in the URL", () => {
+    const url = "/otsi?kuupaev=2027-03-10&kuni=2027-03-12&vaba=1";
+    expect(searchUrl(parseSearchParams(new URL(url, "https://x.invalid").searchParams, today))).toBe(url);
   });
 });

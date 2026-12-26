@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { fixtureCompany } from "@/lib/directory/fixtures";
 import type { DirectoryCompany, RankedCompany } from "@/lib/directory/types";
 import { localDate, type PriceDisplay } from "@/lib/pricing";
 import { EMPTY_QUERY } from "./params";
-import { searchResults, shownAmount } from "./results";
+import { searchResults, withAvailability, shownAmount } from "./results";
 
 function ranked(slug: string, extra: Partial<RankedCompany> = {}, company: Partial<DirectoryCompany> = {}): RankedCompany {
   return {
@@ -63,5 +64,29 @@ describe("shownAmount", () => {
     expect(shownAmount({ kind: "estimate", quote })).toBe(12_000);
     expect(shownAmount({ kind: "exact", quote })).toBe(12_000);
     expect(shownAmount({ kind: "unavailable", reason: "OUT_OF_AREA" })).toBeUndefined();
+  });
+});
+
+describe("withAvailability", () => {
+  const results = searchResults(
+    ["a", "b", "c"].map((slug) => ({ company: fixtureCompany(slug) })),
+    EMPTY_QUERY,
+    () => ({ kind: "ask" }) as never,
+  );
+  const known = new Map([
+    ["a", "booked"],
+    ["b", "free"],
+  ] as const);
+
+  it("labels every company, those without a calendar as unknown", () => {
+    const { results: all, unknown } = withAvailability(results, known, false);
+    expect(all.map((r) => r.availability)).toEqual(["booked", "free", "unknown"]);
+    expect(unknown).toBe(0);
+  });
+
+  it("keeps only the free ones and counts the unknown", () => {
+    const { results: free, unknown } = withAvailability(results, known, true);
+    expect(free.map((r) => r.company.slug)).toEqual(["b"]);
+    expect(unknown).toBe(1);
   });
 });
