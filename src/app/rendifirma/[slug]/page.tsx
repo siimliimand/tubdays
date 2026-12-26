@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DataBadge } from "@/components/company/DataBadge";
 import { PriceText } from "@/components/company/PriceText";
 import { ContactActions, TrackView } from "@/components/contact";
+import { InquiryForm } from "@/components/inquiry/InquiryForm";
 import { JsonLd } from "@/components/layout/JsonLd";
 import EstoniaMap from "@/components/map/Map";
 import type { MapOverlay } from "@/components/map/types";
@@ -84,6 +85,8 @@ export default async function CompanyPage(props: Props) {
           overlay={overlay(company)}
         />
       </Section>
+
+      <InquiryForm slug={company.slug} />
 
       <aside className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
         <h2 className="font-semibold">{message("directory.company.claimHeading")}</h2>

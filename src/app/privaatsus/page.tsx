@@ -1,5 +1,6 @@
 /* Draft: needs the owner's and a lawyer's review before production (docs/05 §5.4). */
 import type { Metadata } from "next";
+import { InquiryPrivacy } from "@/components/inquiry/InquiryPrivacy";
 import { TextPage } from "@/components/layout/TextPage";
 import { CONTACT_EMAIL, SITE, toMetadata } from "@/lib/directory/site";
 import { pageMeta } from "@/lib/seo";
@@ -28,6 +29,7 @@ export default function PrivacyPage() {
         (In-ADS). Päringu vastust hoiame kuni 7 päeva vahemälus. IP-aadressi kasutame ainult päringute arvu
         piiramiseks ega salvesta seda. Seadme asukohta küsime ainult siis, kui vajutate vastavat nuppu.
       </p>
+      <InquiryPrivacy />
       <h2>Küpsised ja statistika</h2>
       <p>
         Külastatavust mõõdame Cloudflare Web Analyticsiga, mis ei kasuta küpsiseid. Reklaami- ega jälgimisküpsiseid me

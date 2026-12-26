@@ -1,5 +1,5 @@
 /**
- * D1 schema of the Phase 1a directory (docs/04 §4.5). After changing it, generate a migration with
+ * D1 schema of the portal (docs/04 §4.5). After changing it, generate a migration with
  * `npm run db:generate` and review the SQL.
  *
  * Money is integer euro cents. `createdAt`/`updatedAt` are ISO-8601 UTC timestamps; `collectedAt`,
@@ -23,6 +23,9 @@ import {
   type CountyCode,
   type DeliveryParams,
 } from "./validation";
+
+/** `pending` until the send is over; `suppressed` when there was no one to send to outside production. */
+export const INQUIRY_STATUSES = ["pending", "sent", "failed", "suppressed"] as const;
 
 /**
  * A column inside a CHECK constraint. Unqualified on purpose: drizzle-kit rebuilds tables under a
@@ -229,5 +232,32 @@ export const place = sqliteTable(
     uniqueIndex("place_slug_unique").on(t.slug),
     index("place_type_idx").on(t.type),
     check("place_type_check", oneOf(t.type, PLACE_TYPES)),
+  ],
+);
+
+/** A customer's request to one company. Personal data: deleted after 12 months (docs/05). */
+export const inquiry = sqliteTable(
+  "inquiry",
+  {
+    id: id(),
+    companyId: companyId(),
+    dateFrom: text("date_from").notNull(),
+    dateTo: text("date_to").notNull(),
+    place: text("place").notNull(),
+    productType: text("product_type", { enum: PRODUCT_TYPES }),
+    people: integer("people"),
+    message: text("message"),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    status: text("status", { enum: INQUIRY_STATUSES }).notNull().default("pending"),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [
+    index("inquiry_created_idx").on(t.createdAt),
+    index("inquiry_company_idx").on(t.companyId),
+    check("inquiry_status_check", oneOf(t.status, INQUIRY_STATUSES)),
+    check("inquiry_product_type_check", oneOf(t.productType, PRODUCT_TYPES)),
+    check("inquiry_dates_check", sql`${col(t.dateTo)} >= ${col(t.dateFrom)}`),
   ],
 );

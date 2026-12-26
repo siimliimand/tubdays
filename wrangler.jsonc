@@ -47,9 +47,10 @@
   "kv_namespaces": [
     { "binding": "CACHE", "id": "local" }
   ],
-  // Per client on GET /api/address. `namespace_id` is unique per environment so counts are not shared.
+  // Per client on GET /api/address and on the inquiry form. `namespace_id` is unique per environment so counts are not shared.
   "ratelimits": [
-    { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2601", "simple": { "limit": 30, "period": 60 } }
+    { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2601", "simple": { "limit": 30, "period": 60 } },
+    { "name": "INQUIRY_RATE_LIMIT", "namespace_id": "2611", "simple": { "limit": 5, "period": 60 } }
   ],
   // Email Service binding. Sender/recipient restrictions are left open until the domain is decided.
   "send_email": [
@@ -80,9 +81,10 @@
       "kv_namespaces": [
         { "binding": "CACHE", "id": "91a253713d844bb086d74b1ee83eb574" }
       ],
-      // Per client on GET /api/address. `namespace_id` is unique per environment so counts are not shared.
+      // Per client on GET /api/address and on the inquiry form. `namespace_id` is unique per environment so counts are not shared.
       "ratelimits": [
-        { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2602", "simple": { "limit": 30, "period": 60 } }
+        { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2602", "simple": { "limit": 30, "period": 60 } },
+        { "name": "INQUIRY_RATE_LIMIT", "namespace_id": "2612", "simple": { "limit": 5, "period": 60 } }
       ],
       "send_email": [
         { "name": "EMAIL" }
@@ -113,9 +115,10 @@
       "kv_namespaces": [
         { "binding": "CACHE", "id": "ef36933ffe5447d2a4fc1991414998e3" }
       ],
-      // Per client on GET /api/address. `namespace_id` is unique per environment so counts are not shared.
+      // Per client on GET /api/address and on the inquiry form. `namespace_id` is unique per environment so counts are not shared.
       "ratelimits": [
-        { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2603", "simple": { "limit": 30, "period": 60 } }
+        { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2603", "simple": { "limit": 30, "period": 60 } },
+        { "name": "INQUIRY_RATE_LIMIT", "namespace_id": "2613", "simple": { "limit": 5, "period": 60 } }
       ],
       "send_email": [
         { "name": "EMAIL" }
