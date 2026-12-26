@@ -64,6 +64,13 @@
       "when": 1798310442696,
       "tag": "0008_job_run",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798310522342,
+      "tag": "0009_daily_metric",
+      "breakpoints": true
     }
   ]
 }

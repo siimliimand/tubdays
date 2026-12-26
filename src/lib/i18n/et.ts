@@ -309,6 +309,8 @@ export const et = {
   "search.map.show": "Näita kaarti",
   "search.map.hide": "Peida kaart",
   "places.admin.nav": "Kohatekstid",
+  "metrics.admin.nav": "Nõudlus",
+  "metrics.admin.heading": "Nõudlus",
   "places.admin.hint": "Teksti näidatakse koha lehel. Esimesena on linnad, millel teksti veel pole.",
   "places.admin.place": "Koht",
   "places.admin.type": "Tüüp",

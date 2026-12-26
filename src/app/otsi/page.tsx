@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CompanyCard } from "@/components/company/CompanyCard";
+import { SearchMetrics } from "@/components/metrics/SearchMetrics";
 import { MapPanel } from "@/components/search/MapPanel";
 import { SearchBox } from "@/components/search/SearchBox";
 import { SearchFilters } from "@/components/search/SearchFilters";
@@ -109,20 +110,22 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
             </p>
           )}
           {companies.length === 0 && <p>{t("search.results.empty")}</p>}
-          <ol className="flex flex-col gap-3">
-            {results.map(({ company, price, distanceKm, covered, availability }) => (
-              <li key={company.slug}>
-                <CompanyCard
-                  company={company}
-                  price={price}
-                  distanceKm={distanceKm}
-                  covered={covered}
-                  availability={availability}
-                  estimate={estimates.get(company.slug)}
-                />
-              </li>
-            ))}
-          </ol>
+          <SearchMetrics query={query}>
+            <ol className="flex flex-col gap-3">
+              {results.map(({ company, price, distanceKm, covered, availability }) => (
+                <li key={company.slug} data-availability={availability}>
+                  <CompanyCard
+                    company={company}
+                    price={price}
+                    distanceKm={distanceKm}
+                    covered={covered}
+                    availability={availability}
+                    estimate={estimates.get(company.slug)}
+                  />
+                </li>
+              ))}
+            </ol>
+          </SearchMetrics>
         </section>
       </div>
     </>

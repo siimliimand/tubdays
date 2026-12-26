@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AccountPrivacy } from "@/components/account/AccountPrivacy";
 import { CalendarPrivacy } from "@/components/calendar/CalendarPrivacy";
 import { InquiryPrivacy } from "@/components/inquiry/InquiryPrivacy";
+import { MetricsPrivacy } from "@/components/metrics/MetricsPrivacy";
 import { OutreachPrivacy } from "@/components/outreach/OutreachPrivacy";
 import { TextPage } from "@/components/layout/TextPage";
 import { CONTACT_EMAIL, SITE, toMetadata } from "@/lib/directory/site";
@@ -36,6 +37,7 @@ export default function PrivacyPage() {
       <AccountPrivacy />
       <CalendarPrivacy />
       <OutreachPrivacy />
+      <MetricsPrivacy />
       <h2>Küpsised ja statistika</h2>
       <p>
         Külastatavust mõõdame Cloudflare Web Analyticsiga, mis ei kasuta küpsiseid. Reklaami- ega jälgimisküpsiseid me

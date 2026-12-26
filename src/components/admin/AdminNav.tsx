@@ -11,6 +11,7 @@ const LINKS: [string, MessageKey][] = [
   ["/admin/places", "places.admin.nav"],
   ["/admin/import", "admin.nav.import"],
   ["/admin/reports", "admin.nav.reports"],
+  ["/admin/metrics", "metrics.admin.nav"],
 ];
 
 export function AdminNav() {

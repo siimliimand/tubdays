@@ -9,7 +9,7 @@
   "d1_databases": [{ "binding": "DB", "database_name": "portal-test", "database_id": "local" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "portal-files-test" }, { "binding": "BACKUPS", "bucket_name": "portal-backups-test" }],
   "kv_namespaces": [{ "binding": "CACHE", "id": "local" }],
-  "ratelimits": [{ "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2601", "simple": { "limit": 30, "period": 60 } }, { "name": "INQUIRY_RATE_LIMIT", "namespace_id": "2611", "simple": { "limit": 5, "period": 60 } }, { "name": "AUTH_RATE_LIMIT", "namespace_id": "2621", "simple": { "limit": 5, "period": 60 } }],
+  "ratelimits": [{ "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2601", "simple": { "limit": 30, "period": 60 } }, { "name": "INQUIRY_RATE_LIMIT", "namespace_id": "2611", "simple": { "limit": 5, "period": 60 } }, { "name": "AUTH_RATE_LIMIT", "namespace_id": "2621", "simple": { "limit": 5, "period": 60 } }, { "name": "METRICS_RATE_LIMIT", "namespace_id": "2631", "simple": { "limit": 30, "period": 60 } }],
   "send_email": [{ "name": "EMAIL" }],
   "images": { "binding": "IMAGES" }
 }

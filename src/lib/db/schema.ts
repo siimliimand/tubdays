@@ -544,3 +544,16 @@ export const jobRun = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.name, t.day] })],
 );
+
+/** Anonymous sums per Tallinn day (docs/06 §6.6). Nothing here names a visitor, company or place. */
+export const dailyMetric = sqliteTable(
+  "daily_metric",
+  {
+    /** `YYYY-MM-DD` in Europe/Tallinn. */
+    day: text("day").notNull(),
+    metric: text("metric").notNull(),
+    dimension: text("dimension").notNull(),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.metric, t.dimension] })],
+);
