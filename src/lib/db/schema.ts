@@ -509,3 +509,22 @@ export const extra = sqliteTable(
     check("extra_price_check", sql`${col(t.price)} > 0`),
   ],
 );
+
+/** What a company was reminded of by email. See `src/lib/reminders/`. */
+export const REMINDER_KINDS = ["price_warning", "price_hidden", "calendar"] as const;
+
+/** A reminder that was sent, so that it is not sent twice. Ids and dates only, no addresses. */
+export const companyReminder = sqliteTable(
+  "company_reminder",
+  {
+    companyId: companyId(),
+    kind: text("kind", { enum: REMINDER_KINDS }).notNull(),
+    /** Which event and recipient, as `src/lib/reminders/job.ts` writes it. */
+    key: text("key").notNull(),
+    sentAt: text("sent_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.companyId, t.kind, t.key] }),
+    check("company_reminder_kind_check", oneOf(t.kind, REMINDER_KINDS)),
+  ],
+);
