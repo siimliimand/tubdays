@@ -91,43 +91,32 @@ npx wrangler rollback --env staging      # or --env production
 npx wrangler deployments list --env production
 ```
 
-### Workers Builds (CI) - TODO
+### Workers Builds (CI)
 
-The repo is at https://github.com/siimliimand/tubdays (public). Connecting it is still to do:
+`portal-staging` is connected to https://github.com/siimliimand/tubdays (connected 2026-12-26). Every push to
+`main` builds and deploys staging:
 
-1. Use the Cloudflare account that holds `tubdays.com`.
-2. Cloudflare dashboard > Workers & Pages > the Worker > Settings > Builds > Connect to GitHub, pick the repo.
-3. Staging Worker (`portal-staging`): production branch `main`, build command `npm run build`, deploy command `npm run deploy:staging`. It deploys on every push to `main`.
-4. Production Worker (`portal-production`): trigger manually or on a version tag (for example `v*`), deploy command `npm run deploy:production`.
-5. Set the build environment variables the build needs (none yet).
+- Build command: none (`deploy:staging` builds).
+- Deploy command: `npm run deploy:staging`.
+- Preview builds for other branches: off.
 
-## Manual dashboard checklist
+Production is deployed manually with `npm run deploy:production`. Before the first production deploy, set the
+Turnstile secret: `npx wrangler secret put TURNSTILE_SECRET_KEY --env production`.
 
-Things that cannot be done from the repo. Tick them when done and note the date.
+## Dashboard settings
 
-The domain is `tubdays.com`; the sender is `noreply@mail.tubdays.com`. The API token also needs these permissions
-for the remaining steps if they are done from the command line: Turnstile (edit), Email Sending (edit),
-Bot Management (edit).
+Domain `tubdays.com`, sender `noreply@mail.tubdays.com`. State on 2026-12-26:
 
-- [ ] **Email Sending for the domain**
-  1. Dashboard > Compute (Workers) > Email Service > Email Sending > Onboard domain; use a subdomain such as `mail.<domain>` so the main domain's mail is unaffected.
-  2. Add the DNS records Cloudflare shows: SPF (TXT), DKIM (TXT/CNAME) and a DMARC record (`_dmarc.mail.<domain>`, start with `p=none`, move to `quarantine` after checking reports).
-  3. Wait until the dashboard shows the domain as verified.
-  4. `EMAIL_FROM` is already set to `noreply@mail.tubdays.com`; onboard `mail.tubdays.com` to match.
-- [ ] **Real test email from staging**: with the domain verified, trigger a send from the deployed staging Worker to a verified address and confirm it arrives (not in spam) and that headers show SPF, DKIM and DMARC pass.
-- [ ] **Cloudflare Access on `/admin*`**
-  1. Zero Trust > Access > Applications > Add > Self-hosted.
-  2. Application domain: the staging and production hostnames with path `/admin*` (add `/api/admin*` when admin APIs exist).
-  3. Policy: Allow, include Emails = the owner's email only (one-time PIN login).
-  4. Open `/admin` in a private window and confirm the login prompt appears.
-- [ ] **AI Crawl Control** (see [07-ai-assistants.md](07-ai-assistants.md))
-  1. Dashboard > the domain > AI Crawl Control (bot settings). Decide per crawler; allow at least the search and answering crawlers: OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot (check current names).
-  2. Check that **Bot Fight Mode** / Super Bot Fight Mode does not block these crawlers (Security > Bots). Add a skip rule or allow list if needed.
-  3. Keep `robots.txt` consistent with these choices.
-- [ ] **Turnstile site key**
-  1. Dashboard > Turnstile > Add widget; add the staging and production hostnames.
-  2. Store the **site key** as a var in `wrangler.jsonc` (e.g. `TURNSTILE_SITE_KEY`); it is public.
-  3. Store the **secret key** with `npx wrangler secret put TURNSTILE_SECRET_KEY --env staging` (and `--env production`). Never commit it.
+- [x] **Email Sending** enabled for `mail.tubdays.com` (`npx wrangler email sending enable mail.tubdays.com`);
+  SPF, DKIM and DMARC (`p=reject`) records were added automatically. A new domain rejects sends for a few minutes.
+- [x] **Test email from staging** accepted for delivery to the owner's address.
+- [x] **Cloudflare Access**: application "Portal admin" covers `staging.tubdays.com/admin` and `tubdays.com/admin`,
+  policy "Portal owner only" (the owner's email), One-time PIN login. Add `/api/admin` when admin APIs exist.
+- [x] **AI crawlers**: AI bot blocking and Bot Fight Mode are off, and Cloudflare does not manage `robots.txt`.
+  See [07-ai-assistants.md](07-ai-assistants.md).
+- [x] **Turnstile** widget `portal` for `localhost`, `staging.tubdays.com`, `tubdays.com`. The site key is
+  `TURNSTILE_SITE_KEY` in `wrangler.jsonc`; the secret is a Worker secret (staging set).
 - [ ] **Web Analytics token**
-  1. Dashboard > Analytics & Logs > Web Analytics > Add a site (use the production hostname; no cookies are set).
-  2. Copy the beacon token into `CF_WEB_ANALYTICS_TOKEN` under `env.production.vars` in `wrangler.jsonc` and deploy. The beacon renders only when `ENVIRONMENT` is `production` and the token is non-empty.
+  1. Dashboard > Analytics & Logs > Web Analytics > Add a site (`tubdays.com`; no cookies are set).
+  2. Copy the beacon token into `CF_WEB_ANALYTICS_TOKEN` under `env.production.vars` in `wrangler.jsonc` and deploy.
+     The beacon renders only when `ENVIRONMENT` is `production` and the token is non-empty.

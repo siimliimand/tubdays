@@ -24,6 +24,8 @@
   },
   "vars": {
     "ENVIRONMENT": "development",
+    // Cloudflare's public always-pass test key; deployed environments use the real widget.
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     // Cloudflare Web Analytics token; the beacon renders only in production with a non-empty token.
     "CF_WEB_ANALYTICS_TOKEN": "",
     // Sender on the transactional subdomain.
@@ -47,6 +49,7 @@
       "routes": [{ "pattern": "staging.tubdays.com", "custom_domain": true }],
       "vars": {
         "ENVIRONMENT": "staging",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         "CF_WEB_ANALYTICS_TOKEN": "",
         "EMAIL_FROM": "noreply@mail.tubdays.com"
       },
@@ -67,6 +70,7 @@
       "routes": [{ "pattern": "tubdays.com", "custom_domain": true }],
       "vars": {
         "ENVIRONMENT": "production",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         // TODO: Web Analytics site token not created yet (see docs/setup.md). Not a secret.
         "CF_WEB_ANALYTICS_TOKEN": "",
         "EMAIL_FROM": "noreply@mail.tubdays.com"
