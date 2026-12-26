@@ -3,6 +3,7 @@ import { syncFeeds } from "../src/lib/calendar/sync";
 import { runBackup } from "../src/lib/backup/job";
 import { createDb } from "../src/lib/db/client";
 import { deleteOldInquiries } from "../src/lib/inquiry/retention";
+import { snapshotCompanies } from "../src/lib/metrics/snapshot";
 import { recordRun } from "../src/lib/operator/record";
 import { sendStatsEmails } from "../src/lib/outreach/stats-job";
 import { cleanupPhotos } from "../src/lib/photos/cleanup";
@@ -26,6 +27,7 @@ export const DAILY_JOBS: DailyJob[] = [
   { name: "statistics-email", run: sendStatsEmails },
   { name: "photo-cleanup", run: cleanupPhotos },
   { name: "company-reminders", run: sendReminders },
+  { name: "demand-snapshot", run: snapshotCompanies },
   // Stays last: it reports how the others went. Add new jobs above it.
   { name: "operator-summary", run: async () => {} },
 ];
