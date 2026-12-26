@@ -24,6 +24,7 @@ The whole system runs on **Cloudflare** (Workers, D1, R2, Email Service, etc.; s
 | 9 | [Risks and open questions](09-risks-and-open-questions.md) | What could go wrong, decisions still to make |
 | 10 | [Operations and budget](10-operations-and-budget.md) | Ongoing work, support rules, monthly costs |
 | 11 | [Implementation changes](11-implementation-changes.md) | OpenSpec changes, what runs in parallel, file ownership |
+| 12 | [Writing place texts](12-place-texts.md) | What makes a town or county page text useful |
 
 ## Timeline
 
