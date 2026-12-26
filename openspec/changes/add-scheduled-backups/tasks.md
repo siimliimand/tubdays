@@ -18,5 +18,5 @@
 
 ## 4. Checks
 
-- [ ] 4.1 `npm test`, typecheck, lint and build pass
-- [ ] 4.2 On staging, trigger the job, download the file and restore it into a local database
+- [x] 4.1 `npm test`, typecheck, lint and build pass
+- [x] 4.2 On staging, trigger the job, download the file and restore it into a local database
