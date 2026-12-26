@@ -12,6 +12,7 @@ export function fixtureCompany(slug: string, extra: Partial<DirectoryCompany> = 
     priceStatus: "none",
     prices: [],
     verified: false,
+    availabilityKnown: false,
     socialUrls: [],
     contacts: { website: false, phone: false, email: false, facebook: false, instagram: false },
     ...extra,

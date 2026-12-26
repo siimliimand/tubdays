@@ -82,6 +82,7 @@ describe("readCompanies", () => {
           { productType: "sauna", amount: 9000, source: price.sourceUrl, checkedAt: price.checkedAt },
         ],
         verified: true,
+        availabilityKnown: false,
         lastCheckedAt: "2027-01-15",
         websiteUrl: "https://example.invalid",
         socialUrls: ["https://facebook.com/a"],

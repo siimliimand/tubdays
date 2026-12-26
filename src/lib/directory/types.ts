@@ -26,6 +26,8 @@ export interface DirectoryCompany {
   prices: DirectoryPrice[];
   /** Claimed, or data supplied by the company. */
   verified: boolean;
+  /** A linked calendar was read recently enough to say free or booked. */
+  availabilityKnown: boolean;
   lastCheckedAt?: string;
   websiteUrl?: string;
   socialUrls: string[];

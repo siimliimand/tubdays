@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AvailabilityLabel } from "@/components/calendar/AvailabilityLabel";
+import type { Availability } from "@/lib/calendar/types";
 import { message } from "@/lib/directory/format";
 import type { DirectoryCompany } from "@/lib/directory/types";
 import type { PriceDisplay } from "@/lib/pricing";
@@ -11,10 +13,12 @@ export interface CompanyCardProps {
   price: PriceDisplay;
   distanceKm?: number;
   covered?: boolean;
+  /** Only when the visitor chose dates. */
+  availability?: Availability;
 }
 
 /** One company in any list. Every company gets the same card. */
-export function CompanyCard({ company, price, distanceKm, covered }: CompanyCardProps) {
+export function CompanyCard({ company, price, distanceKm, covered, availability }: CompanyCardProps) {
   const types = [...new Set(company.products.map((product) => product.type))];
   const facts = [
     distanceKm !== undefined && message("directory.card.distance", { km: Math.round(distanceKm) }),
@@ -37,6 +41,7 @@ export function CompanyCard({ company, price, distanceKm, covered }: CompanyCard
         </p>
       )}
       <PriceText price={price} />
+      {availability && <AvailabilityLabel value={availability} />}
     </article>
   );
 }

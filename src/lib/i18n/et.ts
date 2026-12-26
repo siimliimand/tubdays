@@ -485,6 +485,10 @@ export const et = {
   "account.admin.notPending": "Taotlus on juba lahendatud.",
   "account.admin.notClaimable": "Ettevõtet ei saa üle võtta: see on juba võetud, peidetud või eemaldatud.",
   "account.admin.mail": "Kinnitatud, kuid linki ei õnnestunud saata. Kasutaja saab selle küsida lehel /sisene.",
+  "calendar.availability.free": "Vaba",
+  "calendar.availability.booked": "Hõivatud",
+  "calendar.availability.unknown": "Saadavus pole teada",
+  "calendar.admin.nav": "Kalendrid",
 } as const;
 
 export type MessageKey = keyof typeof et;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ClaimLink } from "@/components/account/ClaimLink";
+import { AvailabilitySection } from "@/components/calendar/AvailabilitySection";
 import { DataBadge } from "@/components/company/DataBadge";
 import { PriceText } from "@/components/company/PriceText";
 import { ContactActions, TrackView } from "@/components/contact";
@@ -70,6 +71,8 @@ export default async function CompanyPage(props: Props) {
       <Section id="products" title={message("directory.company.products")}>
         <Products company={company} now={now} />
       </Section>
+
+      <AvailabilitySection slug={company.slug} />
 
       <Section id="location" title={message("directory.company.location")}>
         <p>{location}</p>

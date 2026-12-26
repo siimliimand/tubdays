@@ -373,3 +373,56 @@ export const companyAudit = sqliteTable(
   },
   (t) => [index("company_audit_company_idx").on(t.companyId, t.createdAt)],
 );
+
+/**
+ * A calendar a claimed company linked: one feed is one unit (tub). The link is a secret, so it is
+ * stored encrypted (`src/lib/calendar/crypto.ts`); only its host is ever shown again.
+ */
+export const calendarFeed = sqliteTable(
+  "calendar_feed",
+  {
+    id: id(),
+    companyId: companyId(),
+    urlEncrypted: text("url_encrypted").notNull(),
+    urlHost: text("url_host").notNull(),
+    label: text("label").notNull(),
+    productType: text("product_type", { enum: PRODUCT_TYPES }),
+    allDayOnly: integer("all_day_only", { mode: "boolean" }).notNull().default(false),
+    includeKeywords: text("include_keywords", { mode: "json" }).$type<string[]>().notNull().default([]),
+    excludeKeywords: text("exclude_keywords", { mode: "json" }).$type<string[]>().notNull().default([]),
+    /** Bumped by every edit, so that a sync which read the old settings writes nothing. */
+    version: integer("version").notNull().default(0),
+    etag: text("etag"),
+    lastModified: text("last_modified"),
+    lastAttemptAt: text("last_attempt_at"),
+    lastSuccessAt: text("last_success_at"),
+    errorCode: text("error_code"),
+    /** The last read could not expand everything, so free time can't be trusted. */
+    hasWarnings: integer("has_warnings", { mode: "boolean" }).notNull().default(false),
+    /** The Tallinn days the busy times were read for, `[from, until)`. */
+    windowFrom: text("window_from"),
+    windowUntil: text("window_until"),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [
+    index("calendar_feed_company_idx").on(t.companyId),
+    index("calendar_feed_attempt_idx").on(t.lastAttemptAt),
+    check("calendar_feed_product_type_check", oneOf(t.productType, PRODUCT_TYPES)),
+  ],
+);
+
+/** A busy time of a feed, half-open, in UTC epoch ms. Event titles are never stored. */
+export const busyInterval = sqliteTable(
+  "busy_interval",
+  {
+    feedId: text("feed_id")
+      .notNull()
+      .references(() => calendarFeed.id, { onDelete: "cascade" }),
+    start: integer("start_ms").notNull(),
+    end: integer("end_ms").notNull(),
+  },
+  (t) => [
+    index("busy_interval_feed_start_idx").on(t.feedId, t.start),
+    check("busy_interval_order_check", sql`${col(t.end)} > ${col(t.start)}`),
+  ],
+);

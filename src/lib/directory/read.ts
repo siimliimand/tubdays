@@ -78,6 +78,7 @@ export async function readCompanies(db: Db): Promise<DirectoryCompany[]> {
         return [{ productType, amount, source: sourceUrl, checkedAt }];
       }),
       verified: row.status === "claimed" || row.dataSource === "company",
+      availabilityKnown: false,
       lastCheckedAt: row.lastCheckedAt ?? undefined,
       websiteUrl: row.website ?? undefined,
       socialUrls: [row.facebook, row.instagram].filter((url) => url !== null),

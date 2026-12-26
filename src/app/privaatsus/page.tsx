@@ -1,6 +1,7 @@
 /* Draft: needs the owner's and a lawyer's review before production (docs/05 §5.4). */
 import type { Metadata } from "next";
 import { AccountPrivacy } from "@/components/account/AccountPrivacy";
+import { CalendarPrivacy } from "@/components/calendar/CalendarPrivacy";
 import { InquiryPrivacy } from "@/components/inquiry/InquiryPrivacy";
 import { TextPage } from "@/components/layout/TextPage";
 import { CONTACT_EMAIL, SITE, toMetadata } from "@/lib/directory/site";
@@ -32,6 +33,7 @@ export default function PrivacyPage() {
       </p>
       <InquiryPrivacy />
       <AccountPrivacy />
+      <CalendarPrivacy />
       <h2>Küpsised ja statistika</h2>
       <p>
         Külastatavust mõõdame Cloudflare Web Analyticsiga, mis ei kasuta küpsiseid. Reklaami- ega jälgimisküpsiseid me
