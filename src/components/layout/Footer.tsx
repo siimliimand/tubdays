@@ -1,8 +1,15 @@
 import Link from "next/link";
+import { publishedGuides } from "@/lib/content/guides";
 import { t } from "@/lib/i18n";
 import { PATHS } from "@/lib/seo/url";
 
 const LINKS = [
+  [PATHS.woodTub, "content.nav.woodTub"],
+  [PATHS.electricTub, "content.nav.electricTub"],
+  [PATHS.mobileSauna, "content.nav.mobileSauna"],
+  // The list of guides is linked once there is something on it.
+  ...(publishedGuides().length > 0 ? ([[PATHS.guides, "content.guides.heading"]] as const) : []),
+  [PATHS.forCompanies, "content.nav.forCompanies"],
   [PATHS.priceGuide, "directory.nav.priceGuide"],
   [PATHS.ranking, "directory.nav.ranking"],
   ["/tingimused", "directory.nav.terms"],

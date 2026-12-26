@@ -7,6 +7,12 @@ export const PATHS = {
   ranking: "/kuidas-jarjestame",
   place: (slug: string) => `/tynni-rent/${encodeURIComponent(slug)}`,
   company: (slug: string) => `/rendifirma/${encodeURIComponent(slug)}`,
+  woodTub: "/puukyttega-tynn",
+  electricTub: "/elektriline-mullivann",
+  mobileSauna: "/haagissaun",
+  forCompanies: "/firmadele",
+  guides: "/juhend",
+  guide: (slug: string) => `/juhend/${encodeURIComponent(slug)}`,
 } as const;
 
 /** Query parameters that only track where a visitor came from. Any other parameter is a filter. */

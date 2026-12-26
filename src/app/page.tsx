@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { SearchBox } from "@/components/search/SearchBox";
+import { publishedGuides } from "@/lib/content/guides";
+import { PRODUCT_PAGE_KEYS } from "@/lib/content/products";
 import { SITE, toMetadata } from "@/lib/directory/site";
 import { PLACES, type PlaceType } from "@/lib/geo";
 import { t } from "@/lib/i18n";
@@ -17,6 +19,7 @@ const GROUPS: [PlaceType, "directory.home.towns" | "directory.home.counties" | "
 ];
 
 export default function Home() {
+  const guides = publishedGuides();
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-12">
       <JsonLd data={websiteJsonLd(SITE)} />
@@ -27,6 +30,20 @@ export default function Home() {
           <SearchBox />
         </Suspense>
       </div>
+      <section aria-labelledby="products" className="flex flex-col gap-2">
+        <h2 id="products" className="text-2xl font-semibold">
+          {t("content.home.products")}
+        </h2>
+        <ul className="flex flex-wrap gap-x-4 gap-y-2">
+          {PRODUCT_PAGE_KEYS.map((page) => (
+            <li key={page}>
+              <Link href={PATHS[page]} className="underline underline-offset-4">
+                {t(`content.nav.${page}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section aria-labelledby="places" className="flex flex-col gap-4">
         <h2 id="places" className="text-2xl font-semibold">
           {t("directory.home.places")}
@@ -46,6 +63,28 @@ export default function Home() {
           </div>
         ))}
       </section>
+      {guides.length > 0 && (
+        <section aria-labelledby="guides" className="flex flex-col gap-2">
+          <h2 id="guides" className="text-2xl font-semibold">
+            {t("content.guides.heading")}
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {guides.map((guide) => (
+              <li key={guide.slug}>
+                <Link href={PATHS.guide(guide.slug)} className="underline underline-offset-4">
+                  {guide.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p>
+        {t("content.home.companies")}{" "}
+        <Link href={PATHS.forCompanies} className="underline underline-offset-4">
+          {t("content.nav.forCompanies")}
+        </Link>
+      </p>
     </main>
   );
 }

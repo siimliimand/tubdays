@@ -16,6 +16,8 @@ export interface LlmsTxtInput {
   towns: readonly LlmsLink[];
   priceGuide?: LlmsLink;
   ranking?: LlmsLink;
+  /** Further headings with links; one without links is left out. */
+  sections?: readonly { heading: string; links: readonly LlmsLink[] }[];
   /** Once the API exists. */
   apiDocs?: LlmsLink;
 }
@@ -25,7 +27,8 @@ function oneLine(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
 
-export function buildLlmsTxt({ baseUrl, siteName, summary, towns, priceGuide, ranking, apiDocs }: LlmsTxtInput): string {
+export function buildLlmsTxt(input: LlmsTxtInput): string {
+  const { baseUrl, siteName, summary, towns, priceGuide, ranking, sections = [], apiDocs } = input;
   const link = ({ title, path, description }: LlmsLink) => {
     const label = oneLine(title).replace(/[[\]\\]/g, "\\$&");
     return `- [${label}](${canonicalUrl(path, baseUrl)}): ${oneLine(description)}`;
@@ -41,6 +44,7 @@ export function buildLlmsTxt({ baseUrl, siteName, summary, towns, priceGuide, ra
       `> ${oneLine(summary)}`,
       ...section("Linnad ja piirkonnad", towns),
       ...section("Hinnad ja järjestamine", [priceGuide, ranking]),
+      ...sections.flatMap(({ heading, links }) => section(heading, links)),
       ...section("API", [apiDocs]),
     ].join("\n\n") + "\n"
   );

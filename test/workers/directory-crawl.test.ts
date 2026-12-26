@@ -7,7 +7,7 @@ import { GET as llms } from "@/app/llms.txt/route";
 import { GET as robots } from "@/app/robots.txt/route";
 import { GET as sitemap } from "@/app/sitemap.xml/route";
 import { createDb } from "@/lib/db/client";
-import { company, serviceArea } from "@/lib/db/schema";
+import { company, product, serviceArea } from "@/lib/db/schema";
 
 // The pool has no Next.js request or cache: reads go straight to the database.
 vi.mock("next/server", () => ({ connection: async () => {} }));
@@ -29,6 +29,10 @@ beforeAll(async () => {
     { ...row("peidetud"), status: "hidden" },
   ]);
   await db.insert(serviceArea).values({ companyId: "avalik", type: "radius", radiusKm: 5 });
+  await db.insert(product).values([
+    { companyId: "avalik", type: "sauna", name: "Saun" },
+    { companyId: "peidetud", type: "wood_tub", name: "Tünn" },
+  ]);
 });
 
 describe("crawl files", () => {
@@ -40,6 +44,20 @@ describe("crawl files", () => {
     expect(xml).toContain("https://tubdays.com/tynni-rent/tartu<");
     expect(xml).not.toContain("peidetud");
     expect(xml).not.toContain("tynni-rent/tallinn");
+  });
+
+  it("lists only indexable content pages", async () => {
+    const xml = await (await sitemap()).text();
+    const text = await (await llms()).text();
+    for (const path of ["/haagissaun", "/firmadele"]) {
+      expect(xml).toContain(`<loc>https://tubdays.com${path}</loc>`);
+      expect(text).toContain(`(https://tubdays.com${path})`);
+    }
+    // No public company offers these, and no guide is approved yet.
+    for (const path of ["/puukyttega-tynn", "/elektriline-mullivann", "/juhend"]) {
+      expect(xml).not.toContain(path);
+      expect(text).not.toContain(path);
+    }
   });
 
   it("names the disallowed paths and the sitemap in robots.txt", async () => {
