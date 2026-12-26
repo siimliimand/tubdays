@@ -3,24 +3,48 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "vite dev",
+    "build": "vite build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cf-typegen": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false wrangler types --strict-vars=false",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json",
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "deploy:staging": "vinext-cloudflare deploy --env staging",
+    "deploy:production": "vinext-cloudflare deploy --env production"
   },
   "dependencies": {
+    "@vinext/cloudflare": "^1.5.1",
+    "leaflet": "^1.9.4",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-leaflet": "^5.0.0",
+    "react-server-dom-webpack": "^19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vinext": "^1.4.9",
+    "vite": "^8.4.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.172.1"
+  },
+  "type": "module"
 }

@@ -1,0 +1,88 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Top level = local development (`npm run dev`): D1/R2/KV/email are emulated locally,
+  // so no ids are needed. Deployed Workers use env.staging / env.production below.
+  // Worker names: "portal" + "-<env>" suffix added by wrangler (portal-staging, portal-production).
+  // Bindings and vars are NOT inherited by named environments, so each one repeats them.
+  // Resource ids are not secrets and are committed. Secrets go in `wrangler secret`.
+  "name": "portal",
+  // The Cloudflare account that holds the tubdays.com zone.
+  "account_id": "5315b7339d39766b62ddf237f30869c7",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "vinext/server/fetch-handler",
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/_next/static/*",
+      "!/*/_next/static/*"
+    ]
+  },
+  "vars": {
+    "ENVIRONMENT": "development",
+    // Cloudflare Web Analytics token; the beacon renders only in production with a non-empty token.
+    "CF_WEB_ANALYTICS_TOKEN": "",
+    // Sender on the transactional subdomain.
+    "EMAIL_FROM": "noreply@mail.tubdays.com"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "portal-local", "database_id": "local" }
+  ],
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "portal-files-local" }
+  ],
+  "kv_namespaces": [
+    { "binding": "CACHE", "id": "local" }
+  ],
+  // Email Service binding. Sender/recipient restrictions are left open until the domain is decided.
+  "send_email": [
+    { "name": "EMAIL" }
+  ],
+  "env": {
+    "staging": {
+      "routes": [{ "pattern": "staging.tubdays.com", "custom_domain": true }],
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CF_WEB_ANALYTICS_TOKEN": "",
+        "EMAIL_FROM": "noreply@mail.tubdays.com"
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "portal-staging", "database_id": "54077cf2-0c85-431f-9c1a-31e5fbb8c7bf" }
+      ],
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "portal-files-staging", "jurisdiction": "eu" }
+      ],
+      "kv_namespaces": [
+        { "binding": "CACHE", "id": "91a253713d844bb086d74b1ee83eb574" }
+      ],
+      "send_email": [
+        { "name": "EMAIL" }
+      ]
+    },
+    "production": {
+      "routes": [{ "pattern": "tubdays.com", "custom_domain": true }],
+      "vars": {
+        "ENVIRONMENT": "production",
+        // TODO: Web Analytics site token not created yet (see docs/setup.md). Not a secret.
+        "CF_WEB_ANALYTICS_TOKEN": "",
+        "EMAIL_FROM": "noreply@mail.tubdays.com"
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "portal-production", "database_id": "bedadc99-97d8-4287-852b-d4aa3110aa7e" }
+      ],
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "portal-files-production", "jurisdiction": "eu" }
+      ],
+      "kv_namespaces": [
+        { "binding": "CACHE", "id": "ef36933ffe5447d2a4fc1991414998e3" }
+      ],
+      "send_email": [
+        { "name": "EMAIL" }
+      ]
+    }
+  }
+}

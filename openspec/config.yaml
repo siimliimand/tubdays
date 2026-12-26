@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Independent portal listing all hot tub (kümblustünn) rental companies in Estonia, plus a free booking
+  system that companies can embed on their own sites. The full product plan is in docs/ (start at docs/README.md);
+  read the relevant docs/ file before writing an artifact.
+
+  Scope now: Estonia only, everything free. Payments, gift cards, Pro plan and other countries are future phases (docs/08).
+
+  Stack (Cloudflare only, see docs/04-technical-architecture.md):
+  - Next.js App Router code (TypeScript, Tailwind) deployed to Cloudflare Workers via vinext (OpenNext as fallback).
+    The scaffolded Next.js is very new: read node_modules/next/dist/docs/ before using Next.js APIs (see AGENTS.md).
+  - D1 (SQLite, created with --jurisdiction=eu) with Drizzle ORM; R2 (EU) for photos, map tiles, backups; KV cache;
+    Email Service (send_email binding, public beta) behind a single sendEmail() function; Cron Triggers, Queues,
+    Workflows; Turnstile; Cloudflare Access for /admin; Web Analytics.
+  - Only external service: In-ADS (Estonian Land Board address search).
+  - Business logic lives framework-free in src/lib/ (pricing, availability, geo, ical, seo) as pure, heavily
+    tested functions (Vitest). Time zone Europe/Tallinn.
+
+  Product rules that specs must respect (docs/01-vision-and-principles.md):
+  - Neutral ranking with published parameters; no hidden ads; no company gets early-access advantage.
+  - Unclaimed companies show only "from X €" prices with source and last-checked date; never calculated totals.
+  - Bookings via a company's own widget/link never show competitors.
+  - Collect facts only from public sources; GDPR: data at rest in EU, no personal data in referral events.
+  - UI language Estonian first; all strings translatable.
+
+rules:
+  proposal:
+    - State which docs/ section the change implements and which roadmap phase it belongs to.
+    - List dependencies on other changes and the files/directories the change owns, so parallel work does not collide.
+  specs:
+    - Use SHALL/MUST requirements with concrete Given/When/Then scenarios, including edge cases (time zones, DST, boundaries).
+  design:
+    - Prefer Cloudflare-native solutions; explain any non-Cloudflare dependency.
+  tasks:
+    - Keep tasks small and verifiable; include tests for every pure function in src/lib/.

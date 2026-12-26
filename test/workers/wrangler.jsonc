@@ -1,0 +1,13 @@
+{
+  // Test-only config for the `workers` Vitest project: same bindings as the top-level
+  // wrangler.jsonc, but without `assets` (needs a build) and with a stub entry.
+  "name": "portal-test",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "ENVIRONMENT": "test", "EMAIL_FROM": "noreply@mail.example.invalid" },
+  "d1_databases": [{ "binding": "DB", "database_name": "portal-test", "database_id": "local" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "portal-files-test" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "local" }],
+  "send_email": [{ "name": "EMAIL" }]
+}
