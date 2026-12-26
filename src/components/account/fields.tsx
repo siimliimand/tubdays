@@ -16,7 +16,7 @@ const GRID = "grid gap-3 sm:grid-cols-2";
 const BOX = "rounded border border-zinc-500/30 p-3";
 
 /** Cents as a person types them: 8950 → "89,50", 8000 → "80". */
-const euros = (cents: number | undefined) =>
+export const euros = (cents: number | undefined) =>
   cents === undefined ? "" : (cents / 100).toFixed(2).replace(/\.00$/, "").replace(".", ",");
 
 function Input({ name, label, ...props }: { name: string; label: string } & ComponentProps<"input">) {

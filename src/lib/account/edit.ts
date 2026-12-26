@@ -6,7 +6,8 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { saveOffer, type WriteResult } from "@/lib/admin/companies";
 import type { OfferInput } from "@/lib/admin/forms";
 import type { CompanyDetail } from "@/lib/admin/queries";
-import { company, companyAudit, companyUser, publicPrice } from "@/lib/db/schema";
+import { company, companyAudit, companyUser, extra, productRate, publicPrice } from "@/lib/db/schema";
+import { ratedProducts, readRates } from "@/lib/estimate/rates";
 import type { LocalDate } from "@/lib/pricing";
 import { shownPrices } from "./completeness";
 import type { AccountDb } from "./db";
@@ -65,7 +66,7 @@ export async function saveCompanyOffer(
   return result;
 }
 
-/** "Still correct": the prices visitors can be shown become checked today, by the company. */
+/** "Still correct": the prices and rates visitors can be shown become checked today, by the company. */
 export async function confirmPrices(
   db: AccountDb,
   detail: CompanyDetail,
@@ -75,30 +76,36 @@ export async function confirmPrices(
 ) {
   const { id, slug } = detail.company;
   const ids = shownPrices(detail).map((price) => price.id);
-  if (!ids.length) return;
+  const { rates } = await readRates(db, id);
+  if (!ids.length && !rates.length) return;
   await db.batch([
+    db.update(company).set({ lastCheckedAt: today, updatedAt: now.toISOString() }).where(eq(company.id, id)),
     db
       .update(publicPrice)
       .set({ checkedAt: today, sourceUrl: companySource(slug) })
       .where(and(eq(publicPrice.companyId, id), inArray(publicPrice.id, ids))),
-    db.update(company).set({ lastCheckedAt: today, updatedAt: now.toISOString() }).where(eq(company.id, id)),
-    audit(db, id, userId, "confirm_prices", { prices: detail.prices }, now),
+    // A subquery: D1 allows only 100 bound parameters in a statement.
+    db.update(productRate).set({ confirmedAt: today }).where(inArray(productRate.productId, ratedProducts(db, id))),
+    audit(db, id, userId, "confirm_prices", { prices: detail.prices, rates }, now),
   ]);
 }
 
-/** Removes every price, so the page asks visitors to ask for it. Takes effect at once. */
+/** Removes every price, rate and extra, so the page asks visitors to ask for it. Takes effect at once. */
 export async function hidePrices(db: AccountDb, detail: CompanyDetail, userId: string, now = new Date()) {
   const { id, priceStatus } = detail.company;
+  const { rates, extras } = await readRates(db, id);
   await db.batch([
     db.delete(publicPrice).where(eq(publicPrice.companyId, id)),
+    db.delete(productRate).where(inArray(productRate.productId, ratedProducts(db, id))),
+    db.delete(extra).where(eq(extra.companyId, id)),
     db
       .update(company)
       .set({
-        // Confirmed and bookable prices come from somewhere else.
-        priceStatus: priceStatus === "public_from" ? "none" : priceStatus,
+        // Bookable prices come from somewhere else.
+        priceStatus: priceStatus === "bookable" ? priceStatus : "none",
         updatedAt: now.toISOString(),
       })
       .where(eq(company.id, id)),
-    audit(db, id, userId, "hide_prices", { prices: detail.prices }, now),
+    audit(db, id, userId, "hide_prices", { prices: detail.prices, rates, extras }, now),
   ]);
 }

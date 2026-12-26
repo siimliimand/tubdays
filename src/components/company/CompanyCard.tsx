@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AvailabilityLabel } from "@/components/calendar/AvailabilityLabel";
+import { CardTotal } from "@/components/estimate/CardTotal";
 import type { Availability } from "@/lib/calendar/types";
 import type { CardEstimate } from "@/lib/estimate";
 import { message } from "@/lib/directory/format";
@@ -21,7 +22,7 @@ export interface CompanyCardProps {
 }
 
 /** One company in any list. Every company gets the same card. */
-export function CompanyCard({ company, price, distanceKm, covered, availability }: CompanyCardProps) {
+export function CompanyCard({ company, price, distanceKm, covered, availability, estimate }: CompanyCardProps) {
   const types = [...new Set(company.products.map((product) => product.type))];
   const facts = [
     distanceKm !== undefined && message("directory.card.distance", { km: Math.round(distanceKm) }),
@@ -41,7 +42,7 @@ export function CompanyCard({ company, price, distanceKm, covered, availability 
         />
       )}
       <h3 className="text-lg font-semibold">
-        <Link href={PATHS.company(company.slug)} className="underline-offset-4 hover:underline">
+        <Link href={estimate?.href ?? PATHS.company(company.slug)} className="underline-offset-4 hover:underline">
           {company.name}
         </Link>
       </h3>
@@ -53,6 +54,7 @@ export function CompanyCard({ company, price, distanceKm, covered, availability 
         </p>
       )}
       <PriceText price={price} />
+      {estimate && <CardTotal estimate={estimate} />}
       {availability && <AvailabilityLabel value={availability} />}
     </article>
   );

@@ -44,6 +44,10 @@ export default function RankingPage() {
       <p>
         Kui te ise valite hinna või kauguse järgi sorteerimise, kehtib teie valik vaikimisi järjestuse asemel.
       </p>
+      <p>
+        Hinna järgi sorteerimine võrdleb kõigi firmade „alates“ hinda. Hinnangulist kogusummat, milles on ka tarne ja
+        kohustuslikud lisad, näitame ainult neil firmadel, kes on oma hinnad kinnitanud, ja see järjekorda ei muuda.
+      </p>
       <h2>Küsimused ja kaebused</h2>
       <p>
         Kirjutage aadressil <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.

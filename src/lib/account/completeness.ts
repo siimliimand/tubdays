@@ -11,12 +11,23 @@ export function shownPrices({ products, prices }: Pick<CompanyDetail, "products"
   return prices.filter((p) => p.productId === null || active.has(p.productId));
 }
 
-export function oldestPriceAge(detail: Pick<CompanyDetail, "products" | "prices">, today: LocalDate): number | null {
-  const ages = shownPrices(detail).map((p) => diffDays(p.checkedAt as LocalDate, today));
+/** `rateDates` are when the confirmed rates of active products were confirmed. */
+export function oldestPriceAge(
+  detail: Pick<CompanyDetail, "products" | "prices">,
+  today: LocalDate,
+  rateDates: readonly string[] = [],
+): number | null {
+  const dates = [...shownPrices(detail).map((p) => p.checkedAt), ...rateDates];
+  const ages = dates.map((date) => diffDays(date as LocalDate, today));
   return ages.length ? Math.max(...ages) : null;
 }
 
-export function missingParts(detail: CompanyDetail, today: LocalDate, hasPhoto: boolean): PagePart[] {
+export function missingParts(
+  detail: CompanyDetail,
+  today: LocalDate,
+  hasPhoto: boolean,
+  rateDates: readonly string[] = [],
+): PagePart[] {
   const { company, products, areas, delivery } = detail;
   const has: Record<PagePart, boolean> = {
     description: Boolean(company.description),
@@ -25,7 +36,9 @@ export function missingParts(detail: CompanyDetail, today: LocalDate, hasPhoto: 
     website: Boolean(company.website),
     products: products.some((p) => p.active),
     // A price older than this is hidden from visitors.
-    price: shownPrices(detail).some((p) => diffDays(p.checkedAt as LocalDate, today) <= PRICE_STALE_DAYS),
+    price: [...shownPrices(detail).map((p) => p.checkedAt), ...rateDates].some(
+      (date) => diffDays(date as LocalDate, today) <= PRICE_STALE_DAYS,
+    ),
     area: areas.length > 0,
     delivery: Boolean(delivery),
     photo: hasPhoto,

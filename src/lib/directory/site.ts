@@ -32,7 +32,8 @@ export function toSeoCompany(company: DirectoryCompany, now = estonianDate()): S
     address: { streetAddress: company.address },
     geo: { lat: company.base.lat, lon: company.base.lng },
     serviceRadiusKm: radius?.radiusKm,
-    priceStatus: company.priceStatus,
+    // The offer is the "from" price, whether it was published or confirmed.
+    priceStatus: company.priceStatus === "confirmed" ? "public_from" : company.priceStatus,
     ...(price.kind === "from" && {
       fromPriceCents: price.amount,
       priceSourceUrl: price.source,

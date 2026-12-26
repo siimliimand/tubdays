@@ -46,4 +46,31 @@ describe("CompanyCard", () => {
     expect(render().textContent).toContain("Avalikest allikatest");
     expect(render({ company: fixtureCompany("a", { verified: true }) }).textContent).toContain("Andmed kinnitatud");
   });
+
+  it("shows an estimate with its breakdown and links to the prefilled calculator", () => {
+    const line = { kind: "rental_day", labelKey: "pricing.line.weekdayDay", params: { date: "2027-06-07" } } as const;
+    const card = render({
+      estimate: {
+        name: "Tünn",
+        from: 9000,
+        mode: "delivery",
+        href: "/rendifirma/a?kuupaev=2027-06-07",
+        result: {
+          ok: true,
+          days: 1,
+          quote: { lines: [{ ...line, quantity: 1, unitAmount: 9000, total: 9000 }], total: 9000, appliedRuleIds: [] },
+        },
+      },
+    });
+    expect(card.textContent).toContain("Hinnanguline kogusumma 90\u00a0€");
+    expect(card.textContent).toContain("Tööpäev 07.06.2027");
+    expect(card.querySelector("a")?.getAttribute("href")).toBe("/rendifirma/a?kuupaev=2027-06-07");
+  });
+
+  it("says why there is no total", () => {
+    const estimate = { name: "Tünn", from: 9000, mode: "delivery", href: "/rendifirma/a" } as const;
+    const card = render({ estimate: { ...estimate, result: { ok: false, reason: "OUTSIDE_AREA" } } });
+    expect(card.textContent).toContain("Ettevõte sinna tünni ei too.");
+    expect(card.textContent).not.toContain("kogusumma");
+  });
 });

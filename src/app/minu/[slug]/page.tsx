@@ -16,6 +16,7 @@ import { openRemoval } from "@/lib/account/claim";
 import { missingParts, oldestPriceAge } from "@/lib/account/completeness";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
+import { readRates } from "@/lib/estimate/rates";
 import { companyStats } from "@/lib/account/stats";
 import { hasPhoto } from "@/lib/photos/has";
 import { message } from "@/lib/directory/format";
@@ -130,14 +131,15 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   }
 
   const today = todayInTallinn();
-  const priceAge = oldestPriceAge(detail, today);
+  const rateDates = (await readRates(db, company.id)).rates.filter((r) => r.active).map((r) => r.confirmedAt);
+  const priceAge = oldestPriceAge(detail, today, rateDates);
   // Rebuilt from the stored values when any of them changes, so new rows get their ids.
   const offerVersion = JSON.stringify([products, detail.prices]);
 
   return (
     <>
       {header}
-      <Completeness missing={missingParts(detail, today, await hasPhoto(db, company.id))} />
+      <Completeness missing={missingParts(detail, today, await hasPhoto(db, company.id), rateDates)} />
       <StatsTable stats={await companyStats(db, company.id)} />
       {/* Reads the logged-in user itself. */}
       <Suspense>
