@@ -137,3 +137,30 @@ Domain `tubdays.com`, sender `noreply@mail.tubdays.com`. State on 2026-12-26:
   1. Dashboard > Analytics & Logs > Web Analytics > Add a site (`tubdays.com`; no cookies are set).
   2. Copy the beacon token into `CF_WEB_ANALYTICS_TOKEN` under `env.production.vars` in `wrangler.jsonc` and deploy.
      The beacon renders only when `ENVIRONMENT` is `production` and the token is non-empty.
+
+## Map tiles
+
+The map reads one PMTiles file for Estonia from R2 (`FILES`, key `tiles/<file>`), served by `/tiles/<file>`.
+`TILES_FILE` in `wrangler.jsonc` (once per environment) names the current file.
+
+### Updating the tiles
+
+1. Pick a recent build date from <https://maps.protomaps.com/builds> (only about a week is kept) and run
+   `BUILD_DATE=<YYYYMMDD> npm run tiles:build`. This writes `.tiles/estonia-<YYYYMMDD>.pmtiles` (about 185 MB)
+   and `.tiles/manifest.json`.
+2. Upload it. Never overwrite an existing name: browsers and the edge cache keep it for a year.
+
+   ```bash
+   F=estonia-<YYYYMMDD>.pmtiles
+   npx wrangler r2 object put portal-files-local/tiles/$F --file .tiles/$F --local            # for npm run dev
+   npx wrangler r2 object put portal-files-staging/tiles/$F --file .tiles/$F --remote -J eu
+   npx wrangler r2 object put portal-files-production/tiles/$F --file .tiles/$F --remote -J eu
+   ```
+
+3. Change `TILES_FILE` in `wrangler.jsonc`, run `npm run cf-typegen`, and deploy. Upload **before** deploying.
+4. Keep the previous file for a few days (open pages still use it), then delete it.
+
+A new developer also needs step 1 and the `--local` upload once, or the map shows markers on an empty background.
+Test the component at `/dev/map` (not available in production).
+
+State on 2026-12-26: `estonia-20261226.pmtiles` is in the staging bucket, not yet in production.

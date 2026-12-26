@@ -22,6 +22,14 @@ export default defineConfig({
       },
       {
         resolve: { alias },
+        test: {
+          name: "components",
+          environment: "jsdom",
+          include: ["src/components/**/*.test.tsx"],
+        },
+      },
+      {
+        resolve: { alias },
         plugins: [
           cloudflareTest({
             // Local miniflare bindings (D1/R2/KV/email); see test/workers/wrangler.jsonc.

@@ -9,6 +9,7 @@ export const et = {
   "admin.signedInAs": "Sisse logitud",
   "admin.localDevelopment": "kohalik arendus",
   "admin.services": "Teenused",
+  "map.screenReaderNote": "Kaart on illustratiivne. Sama info on loetelus.",
 } as const;
 
 export type MessageKey = keyof typeof et;

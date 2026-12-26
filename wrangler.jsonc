@@ -32,7 +32,9 @@
     // Cloudflare Web Analytics token; the beacon renders only in production with a non-empty token.
     "CF_WEB_ANALYTICS_TOKEN": "",
     // Sender on the transactional subdomain.
-    "EMAIL_FROM": "noreply@mail.tubdays.com"
+    "EMAIL_FROM": "noreply@mail.tubdays.com",
+    // Current map tile file under tiles/ in FILES (see docs/setup.md, "Map tiles").
+    "TILES_FILE": "estonia-20261226.pmtiles"
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "portal-local", "database_id": "local" }
@@ -57,7 +59,8 @@
         "ACCESS_AUD": "b8db2b3c38f7353edf0b64a7269f1075cf1d353a491f758fabba238e5d8107b2",
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         "CF_WEB_ANALYTICS_TOKEN": "",
-        "EMAIL_FROM": "noreply@mail.tubdays.com"
+        "EMAIL_FROM": "noreply@mail.tubdays.com",
+        "TILES_FILE": "estonia-20261226.pmtiles"
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "portal-staging", "database_id": "54077cf2-0c85-431f-9c1a-31e5fbb8c7bf" }
@@ -82,7 +85,8 @@
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         // TODO: Web Analytics site token not created yet (see docs/setup.md). Not a secret.
         "CF_WEB_ANALYTICS_TOKEN": "",
-        "EMAIL_FROM": "noreply@mail.tubdays.com"
+        "EMAIL_FROM": "noreply@mail.tubdays.com",
+        "TILES_FILE": "estonia-20261226.pmtiles"
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "portal-production", "database_id": "bedadc99-97d8-4287-852b-d4aa3110aa7e" }

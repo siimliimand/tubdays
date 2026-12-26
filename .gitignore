@@ -40,6 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# map tile builds (large; uploaded to R2)
+/.tiles/
+
 # cloudflare
 .wrangler/
 .dev.vars*

@@ -19,6 +19,22 @@ read with HTTP range requests, which works well with R2.
 5. **Component API** is plain props (no data fetching inside), dynamically imported with SSR disabled.
 6. **Labels in Estonian** where the basemap supports a language setting; otherwise use the default local names, which in Estonia are Estonian anyway.
 
+## Build source and tooling (checked 2026-12-26)
+
+- **Download:** daily planet builds at `https://build.protomaps.com/<YYYYMMDD>.pmtiles` (about 140 GB; `pmtiles extract` reads only the needed ranges). The list of builds is at `https://build-metadata.protomaps.dev/builds.json`; browse at <https://maps.protomaps.com/builds>. Protomaps keeps about the past week plus the latest build of each patch version, and discourages hotlinking, so we host our own copy. A pinned date therefore stops being downloadable after a while: keep the built file, or move the pin.
+- **Licence:** the basemap is an ODbL Produced Work; OpenStreetMap attribution is required. The map shows "© OpenStreetMap contributors" (linked) and Protomaps.
+- **CLI:** `pmtiles extract <url> <out> --bbox=min_lon,min_lat,max_lon,max_lat --maxzoom=N` ([go-pmtiles](https://github.com/protomaps/go-pmtiles) v1.31.2, checksum pinned in `scripts/tiles/build.sh`).
+- **Build used:** `20261226` (basemap 4.15.2).
+
+## Implementation notes
+
+- **maxzoom 14**, not 15: z13 is 106 MB, z14 185 MB, z15 348 MB, and `wrangler r2 object put` stops at 300 MiB. Deeper zoom levels scale the z14 vectors, which looks fine at street level. The component reads the maximum from the file header, so a different build needs no code change.
+- **`pmtiles` is pinned to v3**, the version `protomaps-leaflet` 5.1.0 uses.
+- **`protomaps-leaflet` is in maintenance mode** (Protomaps docs recommend MapLibre GL for new projects). Kept as decided above; this adds weight to the MapLibre fallback.
+- **Theme:** `light`, labels `name:et`. No font, sprite or icon files are needed: labels use system fonts and markers are HTML.
+- **Edge cache:** Worker responses are not cached by Cloudflare on their own and the Cache API rejects 206, so the route stores ranges up to 8 MiB as 200 under a range-specific key.
+- **`/tiles/`** answers with Next's trailing-slash redirect (308) to `/tiles`, which is a 404.
+
 ## Risks / Trade-offs
 
 - [Large file / R2 operations cost] → Versioned file plus edge caching. Check R2 Class B operation counts after launch.
