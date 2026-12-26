@@ -6,6 +6,7 @@ import { deleteOldInquiries } from "../src/lib/inquiry/retention";
 import { recordRun } from "../src/lib/operator/record";
 import { sendStatsEmails } from "../src/lib/outreach/stats-job";
 import { cleanupPhotos } from "../src/lib/photos/cleanup";
+import { sendReminders } from "../src/lib/reminders/job";
 
 /** Work that a cron runs. A change adds one entry to a list below; the job's code stays in `src/lib/`. */
 export interface JobContext {
@@ -24,6 +25,7 @@ export const DAILY_JOBS: DailyJob[] = [
   { name: "inquiry-retention", run: deleteOldInquiries },
   { name: "statistics-email", run: sendStatsEmails },
   { name: "photo-cleanup", run: cleanupPhotos },
+  { name: "company-reminders", run: sendReminders },
   // Stays last: it reports how the others went. Add new jobs above it.
   { name: "operator-summary", run: async () => {} },
 ];

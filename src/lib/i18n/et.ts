@@ -741,6 +741,17 @@ export const et = {
   "estimate.extras.per_day": "päevas",
   "estimate.extras.per_unit": "tükk",
   "estimate.extras.mandatory": "Kohustuslik",
+  "reminder.email.greeting": "Tere!",
+  "reminder.email.footer": "Saatja: tubdays.com, Eesti tünnirendi portaal, {contact}. Saate selle teenuseteate, sest haldate portaalis ettevõtte {company} lehte. Küsimuste korral vastake sellele kirjale.",
+  "reminder.email.warning.subject": "{company}: vanim hind peidetakse {hidden}",
+  "reminder.email.warning.text": "Ettevõtte {company} vanim näidatav hind portaalis tubdays.com on kontrollitud {checked}. Üle 180 päeva vanust hinda külastajatele ei näidata, seega peidetakse see {hidden}.",
+  "reminder.email.warning.action": "Kui hinnad on endiselt õiged, kinnitage need lehe halduses: {url}",
+  "reminder.email.hidden.subject": "{company}: aegunud hind on peidetud",
+  "reminder.email.hidden.text": "Ettevõtte {company} hind, mida kontrolliti viimati {checked}, on üle 180 päeva vana ja seda portaalis tubdays.com enam ei näidata.",
+  "reminder.email.hidden.action": "Kinnitage või uuendage hinnad lehe halduses, siis näevad külastajad neid jälle: {url}",
+  "reminder.email.calendar.subject": "{company}: kalendri lugemine ei õnnestu",
+  "reminder.email.calendar.text": "Neid ettevõtte {company} kalendreid pole üle 24 tunni õnnestunud lugeda:",
+  "reminder.email.calendar.action": "Kuni lugemine ei õnnestu, ei näita portaal nende kalendrite järgi vabu aegu. Kontrollige kalendri linki lehe halduses: {url}",
 } as const;
 
 export type MessageKey = keyof typeof et;
