@@ -3,6 +3,7 @@ import { syncFeeds } from "../src/lib/calendar/sync";
 import { runBackup } from "../src/lib/backup/job";
 import { createDb } from "../src/lib/db/client";
 import { deleteOldInquiries } from "../src/lib/inquiry/retention";
+import { recordRun } from "../src/lib/operator/record";
 import { sendStatsEmails } from "../src/lib/outreach/stats-job";
 import { cleanupPhotos } from "../src/lib/photos/cleanup";
 
@@ -23,6 +24,8 @@ export const DAILY_JOBS: DailyJob[] = [
   { name: "inquiry-retention", run: deleteOldInquiries },
   { name: "statistics-email", run: sendStatsEmails },
   { name: "photo-cleanup", run: cleanupPhotos },
+  // Stays last: it reports how the others went. Add new jobs above it.
+  { name: "operator-summary", run: async () => {} },
 ];
 
 /** The cron expression of the frequent jobs, as in `wrangler.jsonc`. */
@@ -34,13 +37,20 @@ export const FREQUENT_JOBS: DailyJob[] = [{ name: "calendar-sync", run: (context
 /** The jobs of a cron trigger. Any expression but the frequent one is the daily run. */
 export const jobsFor = (cron: string): DailyJob[] => (cron === FREQUENT_CRON ? FREQUENT_JOBS : DAILY_JOBS);
 
-/** Runs the jobs one after another. One that throws is logged and does not stop the rest. */
+/** Runs the jobs one after another and records each. One that throws is logged and does not stop the rest. */
 export async function runDailyJobs(jobs: readonly DailyJob[], context: JobContext): Promise<void> {
   for (const job of jobs) {
+    let failure: string | null = null;
     try {
       await job.run(context);
     } catch (error) {
+      failure = error instanceof Error ? error.name : typeof error;
       console.error(`Cron job "${job.name}" failed`, error);
+    }
+    try {
+      await recordRun(context.env.DB, job.name, context.now, failure);
+    } catch (error) {
+      console.error(`Cron job "${job.name}" was not recorded`, error);
     }
   }
 }

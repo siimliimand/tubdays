@@ -528,3 +528,19 @@ export const companyReminder = sqliteTable(
     check("company_reminder_kind_check", oneOf(t.kind, REMINDER_KINDS)),
   ],
 );
+
+/** How the cron jobs went, per job and Tallinn day. Deleted after 90 days (`src/lib/operator/job.ts`). */
+export const jobRun = sqliteTable(
+  "job_run",
+  {
+    name: text("name").notNull(),
+    /** `YYYY-MM-DD` in Europe/Tallinn. */
+    day: text("day").notNull(),
+    runs: integer("runs").notNull(),
+    failures: integer("failures").notNull(),
+    /** The name of the latest error of the day; never its message. */
+    lastError: text("last_error"),
+    lastRunAt: text("last_run_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.name, t.day] })],
+);

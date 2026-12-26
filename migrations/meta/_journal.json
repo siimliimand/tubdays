@@ -57,6 +57,13 @@
       "when": 1798310388576,
       "tag": "0007_company_reminder",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798310442696,
+      "tag": "0008_job_run",
+      "breakpoints": true
     }
   ]
 }
