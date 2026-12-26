@@ -24,6 +24,9 @@
   },
   "vars": {
     "ENVIRONMENT": "development",
+    // Cloudflare Access, checked by /admin. Not secrets.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
     // Cloudflare's public always-pass test key; deployed environments use the real widget.
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     // Cloudflare Web Analytics token; the beacon renders only in production with a non-empty token.
@@ -49,6 +52,9 @@
       "routes": [{ "pattern": "staging.tubdays.com", "custom_domain": true }],
       "vars": {
         "ENVIRONMENT": "staging",
+        // Cloudflare Access, checked by /admin. Not secrets.
+        "ACCESS_TEAM_DOMAIN": "wild-glade-7d42.cloudflareaccess.com",
+        "ACCESS_AUD": "b8db2b3c38f7353edf0b64a7269f1075cf1d353a491f758fabba238e5d8107b2",
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         "CF_WEB_ANALYTICS_TOKEN": "",
         "EMAIL_FROM": "noreply@mail.tubdays.com"
@@ -70,6 +76,9 @@
       "routes": [{ "pattern": "tubdays.com", "custom_domain": true }],
       "vars": {
         "ENVIRONMENT": "production",
+        // Cloudflare Access, checked by /admin. Not secrets.
+        "ACCESS_TEAM_DOMAIN": "wild-glade-7d42.cloudflareaccess.com",
+        "ACCESS_AUD": "a6261e85db06f81e377a8551d25253017472175c0ff544b9c1ecde462385cf4f",
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         // TODO: Web Analytics site token not created yet (see docs/setup.md). Not a secret.
         "CF_WEB_ANALYTICS_TOKEN": "",
