@@ -1,8 +1,8 @@
 ## Context
 
 Bookings are day-based with delivery and pick-up time windows, buffers for cleaning, and request holds that expire
-([docs/03 §3.4–3.6](../../../docs/03-phase2-booking-system.md#34-core-concepts)). D1 has no exclusion constraints, so the overlap rule
-is enforced by a conditional insert ([docs/04 §4.5](../../../docs/04-technical-architecture.md#45-data-model-and-preventing-double-booking)), and it must match this module exactly.
+([docs/03 §3.4–3.6](../../../../docs/03-phase2-booking-system.md#34-core-concepts)). D1 has no exclusion constraints, so the overlap rule
+is enforced by a conditional insert ([docs/04 §4.5](../../../../docs/04-technical-architecture.md#45-data-model-and-preventing-double-booking)), and it must match this module exactly.
 
 ## Goals / Non-Goals
 
@@ -24,7 +24,7 @@ is enforced by a conditional insert ([docs/04 §4.5](../../../docs/04-technical-
 ## Risks / Trade-offs
 
 - [Intl-based offset calculation is subtle] → Test every DST transition 2026–2030 plus normal days.
-- [Month view performance with many bookings] → Data per company is small. Sort intervals once and sweep; add a benchmark test with 1,000 items.
+- [Month view performance with many bookings] → Data per company is small, so each day is checked directly against the list (no sorting); a benchmark test with 1,000 items guards it.
 - [Partial-day blocks from imported calendars] → Any overlap occupies the unit; "all-day only" filtering is decided in add-ical-import.
 
 ## Open Questions

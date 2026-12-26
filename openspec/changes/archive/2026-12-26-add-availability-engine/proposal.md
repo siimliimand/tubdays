@@ -1,7 +1,7 @@
 ## Why
 
 Real availability is what makes the portal more useful than Google, and double bookings would destroy companies' trust
-([docs/03](../../../docs/03-phase2-booking-system.md)). The rules for overlaps, buffers, pending holds and unit assignment
+([docs/03](../../../../docs/03-phase2-booking-system.md)). The rules for overlaps, buffers, pending holds and unit assignment
 must be correct and identical everywhere: Phase 1.5 (calendar-link availability), Phase 2 (booking requests), the widget and the API.
 As a pure library it can be built now, in parallel with everything else.
 
