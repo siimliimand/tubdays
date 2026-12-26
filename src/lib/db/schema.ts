@@ -292,6 +292,8 @@ export const companyUser = sqliteTable(
     termsVersion: text("terms_version"),
     termsAcceptedAt: text("terms_accepted_at"),
     createdAt: text("created_at").notNull(),
+    /** Whether this user gets the company's monthly statistics email. */
+    statsEmail: integer("stats_email", { mode: "boolean" }).notNull().default(true),
   },
   (t) => [
     primaryKey({ columns: [t.companyId, t.userId] }),
@@ -446,4 +448,17 @@ export const companyPhoto = sqliteTable(
     createdAt: text("created_at").notNull(),
   },
   (t) => [index("company_photo_company_idx").on(t.companyId, t.position)],
+);
+
+/** A monthly statistics email that was sent, so that it is not sent twice. */
+export const statsEmailLog = sqliteTable(
+  "stats_email",
+  {
+    companyId: companyId(),
+    userId: userId(),
+    /** `YYYY-MM`, the month the counts are from. */
+    month: text("month").notNull(),
+    sentAt: text("sent_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.companyId, t.userId, t.month] })],
 );

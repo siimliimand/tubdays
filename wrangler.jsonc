@@ -33,6 +33,8 @@
     "CF_WEB_ANALYTICS_TOKEN": "",
     // Sender on the transactional subdomain.
     "EMAIL_FROM": "noreply@mail.tubdays.com",
+    // Invitations and statistics: a subdomain of its own, so that complaints cannot harm other mail.
+    "OUTREACH_FROM": "noreply@uudised.tubdays.com",
     // Current map tile file under tiles/ in FILES (see docs/setup.md, "Map tiles").
     "TILES_FILE": "estonia-20261226.pmtiles"
   },
@@ -72,6 +74,8 @@
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHCaKuJM5zKSSMOL",
         "CF_WEB_ANALYTICS_TOKEN": "",
         "EMAIL_FROM": "noreply@mail.tubdays.com",
+        // Invitations and statistics: a subdomain of its own, so that complaints cannot harm other mail.
+        "OUTREACH_FROM": "noreply@uudised.tubdays.com",
         "TILES_FILE": "estonia-20261226.pmtiles"
       },
       "d1_databases": [
@@ -108,6 +112,8 @@
         // TODO: Web Analytics site token not created yet (see docs/setup.md). Not a secret.
         "CF_WEB_ANALYTICS_TOKEN": "",
         "EMAIL_FROM": "noreply@mail.tubdays.com",
+        // Invitations and statistics: a subdomain of its own, so that complaints cannot harm other mail.
+        "OUTREACH_FROM": "noreply@uudised.tubdays.com",
         "TILES_FILE": "estonia-20261226.pmtiles"
       },
       "d1_databases": [
