@@ -92,10 +92,21 @@ Loading company data from the research CSV: [data/README.md](data/README.md#impo
 ## Deploying
 
 ```bash
-npm run build            # check the build first
-npm run deploy:staging   # vinext-cloudflare deploy --env staging
-npm run deploy:production
+npm run deploy:staging
+npm run deploy:production   # from main; asks you to type "production"
 ```
+
+Both run `scripts/deploy.sh`, which stops at the first failure:
+
+1. Refuses uncommitted changes (`openspec/`, `docs/` and Markdown files don't count).
+2. Typecheck, lint and tests.
+3. Applies the D1 migrations to that environment.
+4. Builds and deploys.
+5. Checks that `/api/health` and `/sitemap.xml` answer.
+
+The migrations run while the old code is still serving, and a rollback does not undo them, so each has to work with
+the code before it: add tables and columns, and remove them only once nothing reads them. Secrets, buckets, map tiles
+and place data are one-time setup and not part of the script.
 
 **Warning:** do not pass `--config dist/server/wrangler.json` together with `--env`. Wrangler then appends the
 environment name to the already generated name and creates a stray Worker called `portal-staging-staging`.
@@ -114,7 +125,8 @@ npx wrangler deployments list --env production
 `main` builds and deploys staging:
 
 - Build command: none (`deploy:staging` builds).
-- Deploy command: `npm run deploy:staging`.
+- Deploy command: `npm run deploy:staging`, so it runs the checks and migrations too. The build's API token needs
+  permission to edit D1.
 - Preview builds for other branches: off.
 
 Production is deployed manually with `npm run deploy:production`. Before the first production deploy, set the
