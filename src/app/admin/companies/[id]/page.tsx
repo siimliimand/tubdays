@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { saveCompanyDetails, saveCompanyOffer, saveCompanyOutreach, withdrawFromPublic } from "@/app/admin/actions";
 import { DetailsFields, OfferFields, OutreachFields, WithdrawFields } from "@/components/admin/CompanyFields";
 import { AdminForm } from "@/components/admin/form";
+import { AdminPhotos } from "@/components/photos/AdminPhotos";
 import { BUTTON, HEADING, HINT, SUBHEADING } from "@/components/admin/styles";
 import { requireAdmin } from "@/lib/admin/auth";
 import { todayInTallinn } from "@/lib/admin/dates";
@@ -65,6 +66,8 @@ async function Company({ params }: { params: Params }) {
           <OutreachFields outreach={detail.outreach} />
         </AdminForm>
       </section>
+
+      <AdminPhotos companyId={company.id} />
 
       {company.status !== "removed" && (
         <section className="flex flex-col gap-3 rounded border border-red-600/40 p-4">

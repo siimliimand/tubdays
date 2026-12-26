@@ -125,15 +125,15 @@ describe("completeness", () => {
   const empty = { company, products: [], prices: [], areas: [], delivery: null, outreach: null } as unknown as CompanyDetail;
 
   it("lists everything on an empty page", () => {
-    expect(missingParts(empty, today)).toEqual([...PAGE_PARTS]);
+    expect(missingParts(empty, today, false)).toEqual([...PAGE_PARTS]);
     expect(oldestPriceAge(empty, today)).toBeNull();
   });
 
   it("counts a price for 180 days and not after", () => {
     const priced = (checkedAt: string) => ({ ...empty, prices: [stored(null, 8000, checkedAt)] });
-    expect(missingParts(priced("2026-10-12"), today)).not.toContain("price");
+    expect(missingParts(priced("2026-10-12"), today, false)).not.toContain("price");
     expect(oldestPriceAge(priced("2026-10-12"), today)).toBe(180);
-    expect(missingParts(priced("2026-10-11"), today)).toContain("price");
+    expect(missingParts(priced("2026-10-11"), today, false)).toContain("price");
   });
 
   it("ignores the price of a withdrawn product", () => {
@@ -142,7 +142,7 @@ describe("completeness", () => {
       products: [{ id: "p1", active: false } as CompanyDetail["products"][number]],
       prices: [stored("p1", 8000, "2027-04-01")],
     };
-    expect(missingParts(withdrawn, today)).toEqual(expect.arrayContaining(["products", "price"]));
+    expect(missingParts(withdrawn, today, false)).toEqual(expect.arrayContaining(["products", "price"]));
     expect(oldestPriceAge(withdrawn, today)).toBeNull();
   });
 });

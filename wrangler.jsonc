@@ -47,6 +47,8 @@
   "kv_namespaces": [
     { "binding": "CACHE", "id": "local" }
   ],
+  // Resizes uploaded photos.
+  "images": { "binding": "IMAGES" },
   // Per client on GET /api/address, the inquiry form and the claim and login forms. `namespace_id` is unique per environment so counts are not shared.
   "ratelimits": [
     { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2601", "simple": { "limit": 30, "period": 60 } },
@@ -82,6 +84,7 @@
       "kv_namespaces": [
         { "binding": "CACHE", "id": "91a253713d844bb086d74b1ee83eb574" }
       ],
+      "images": { "binding": "IMAGES" },
       // Per client on GET /api/address, the inquiry form and the claim and login forms. `namespace_id` is unique per environment so counts are not shared.
       "ratelimits": [
         { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2602", "simple": { "limit": 30, "period": 60 } },
@@ -117,6 +120,7 @@
       "kv_namespaces": [
         { "binding": "CACHE", "id": "ef36933ffe5447d2a4fc1991414998e3" }
       ],
+      "images": { "binding": "IMAGES" },
       // Per client on GET /api/address, the inquiry form and the claim and login forms. `namespace_id` is unique per environment so counts are not shared.
       "ratelimits": [
         { "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2603", "simple": { "limit": 30, "period": 60 } },

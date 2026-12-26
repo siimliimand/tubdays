@@ -113,7 +113,7 @@ it("offers no status or location field", () => {
 
 it("says what is missing", () => {
   const some = renderToStaticMarkup(<Completeness missing={["price", "area"]} />);
-  expect(some).toContain("6 / 8 osa täidetud");
+  expect(some).toContain("7 / 9 osa täidetud");
   expect(some).toContain("kehtiv hind, teeninduspiirkond");
   const none = renderToStaticMarkup(<Completeness missing={[]} />);
   expect(none).toContain(`${PAGE_PARTS.length} / ${PAGE_PARTS.length}`);

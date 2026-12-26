@@ -9,6 +9,7 @@ import { InquiryForm } from "@/components/inquiry/InquiryForm";
 import { JsonLd } from "@/components/layout/JsonLd";
 import EstoniaMap from "@/components/map/Map";
 import type { MapOverlay } from "@/components/map/types";
+import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import { getDirectoryCompany, priceFor, type DirectoryCompany } from "@/lib/directory";
 import { formatEuro, message } from "@/lib/directory/format";
 import { SITE, toMetadata, toSeoCompany } from "@/lib/directory/site";
@@ -49,6 +50,8 @@ export default async function CompanyPage(props: Props) {
         <h1 className="text-3xl font-semibold tracking-tight">{company.name}</h1>
         <DataBadge verified={company.verified} lastCheckedAt={company.lastCheckedAt} />
       </header>
+
+      <PhotoGallery slug={company.slug} />
 
       <section aria-labelledby="contact" className="flex flex-col gap-2">
         <h2 id="contact" className="text-xl font-semibold">

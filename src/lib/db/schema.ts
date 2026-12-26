@@ -426,3 +426,24 @@ export const busyInterval = sqliteTable(
     check("busy_interval_order_check", sql`${col(t.end)} > ${col(t.start)}`),
   ],
 );
+
+/**
+ * A photo a company uploaded. The files are in R2 (`src/lib/photos/files.ts`); a deleted company
+ * takes its rows with it, and the daily cleanup then takes the files.
+ */
+export const companyPhoto = sqliteTable(
+  "company_photo",
+  {
+    id: id(),
+    companyId: companyId(),
+    /** Pages show the lowest first. */
+    position: integer("position").notNull(),
+    /** Bytes of the stored files together. */
+    size: integer("size").notNull(),
+    uploadedBy: text("uploaded_by").references(() => accountUser.id, { onDelete: "set null" }),
+    /** When the uploader confirmed the right to publish this photo. */
+    rightsConfirmedAt: text("rights_confirmed_at").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("company_photo_company_idx").on(t.companyId, t.position)],
+);

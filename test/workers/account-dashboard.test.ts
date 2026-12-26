@@ -340,7 +340,7 @@ describe("statistics", () => {
 it("renders the dashboard with what is missing and no other company", async () => {
   await db.insert(serviceArea).values({ companyId: "acme", type: "radius", radiusKm: 30 });
   const html = renderToStaticMarkup(await DashboardPage({ params: Promise.resolve({ slug: "acme" }) }));
-  expect(html).toContain("2 / 8 osa täidetud");
+  expect(html).toContain("2 / 9 osa täidetud");
   expect(html).toContain("kirjeldus");
   expect(html).not.toContain("Other");
 });

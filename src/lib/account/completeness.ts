@@ -2,7 +2,7 @@
 import type { CompanyDetail } from "@/lib/admin/queries";
 import { diffDays, PRICE_STALE_DAYS, type LocalDate } from "@/lib/pricing";
 
-export const PAGE_PARTS = ["description", "phone", "email", "website", "products", "price", "area", "delivery"] as const;
+export const PAGE_PARTS = ["description", "phone", "email", "website", "products", "price", "area", "delivery", "photo"] as const;
 export type PagePart = (typeof PAGE_PARTS)[number];
 
 /** Prices of withdrawn products aren't shown, so they neither count nor need confirming. */
@@ -16,7 +16,7 @@ export function oldestPriceAge(detail: Pick<CompanyDetail, "products" | "prices"
   return ages.length ? Math.max(...ages) : null;
 }
 
-export function missingParts(detail: CompanyDetail, today: LocalDate): PagePart[] {
+export function missingParts(detail: CompanyDetail, today: LocalDate, hasPhoto: boolean): PagePart[] {
   const { company, products, areas, delivery } = detail;
   const has: Record<PagePart, boolean> = {
     description: Boolean(company.description),
@@ -28,6 +28,7 @@ export function missingParts(detail: CompanyDetail, today: LocalDate): PagePart[
     price: shownPrices(detail).some((p) => diffDays(p.checkedAt as LocalDate, today) <= PRICE_STALE_DAYS),
     area: areas.length > 0,
     delivery: Boolean(delivery),
+    photo: hasPhoto,
   };
   return PAGE_PARTS.filter((part) => !has[part]);
 }

@@ -28,6 +28,8 @@ export interface DirectoryCompany {
   verified: boolean;
   /** A linked calendar was read recently enough to say free or booked. */
   availabilityKnown: boolean;
+  /** Card URL of the first photo. */
+  photo?: string;
   lastCheckedAt?: string;
   websiteUrl?: string;
   socialUrls: string[];

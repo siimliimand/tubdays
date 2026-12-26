@@ -489,6 +489,8 @@ export const et = {
   "calendar.availability.booked": "Hõivatud",
   "calendar.availability.unknown": "Saadavus pole teada",
   "calendar.admin.nav": "Kalendrid",
+  "account.part.photo": "foto",
+  "photo.alt.card": "{name}: foto",
 } as const;
 
 export type MessageKey = keyof typeof et;

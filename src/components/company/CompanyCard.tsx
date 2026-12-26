@@ -28,6 +28,15 @@ export function CompanyCard({ company, price, distanceKm, covered, availability 
 
   return (
     <article className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+      {company.photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- resized on upload
+        <img
+          src={company.photo}
+          alt={message("photo.alt.card", { name: company.name })}
+          loading="lazy"
+          className="aspect-[4/3] w-full rounded object-cover"
+        />
+      )}
       <h3 className="text-lg font-semibold">
         <Link href={PATHS.company(company.slug)} className="underline-offset-4 hover:underline">
           {company.name}

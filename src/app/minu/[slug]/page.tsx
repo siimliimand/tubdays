@@ -6,6 +6,7 @@ import { Completeness, StatsTable } from "@/components/account/overview";
 import { AdminForm, FieldError } from "@/components/admin/form";
 import { CalendarLink } from "@/components/calendar/CalendarLink";
 import { BUTTON, HEADING, HINT, INPUT, SUBHEADING } from "@/components/admin/styles";
+import { PhotoLink } from "@/components/photos/PhotoLink";
 import { todayInTallinn } from "@/lib/admin/dates";
 import { getCompanyDetail } from "@/lib/admin/queries";
 import { openRemoval } from "@/lib/account/claim";
@@ -13,6 +14,7 @@ import { missingParts, oldestPriceAge } from "@/lib/account/completeness";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
 import { companyStats } from "@/lib/account/stats";
+import { hasPhoto } from "@/lib/photos/has";
 import { message } from "@/lib/directory/format";
 import { CONTACT_EMAIL } from "@/lib/directory/site";
 import { t } from "@/lib/i18n";
@@ -132,9 +134,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   return (
     <>
       {header}
-      <Completeness missing={missingParts(detail, today)} />
+      <Completeness missing={missingParts(detail, today, await hasPhoto(db, company.id))} />
       <StatsTable stats={await companyStats(db, company.id)} />
       <CalendarLink slug={company.slug} />
+      <PhotoLink slug={company.slug} />
 
       {priceAge !== null && (
         <section className="flex flex-col gap-2">

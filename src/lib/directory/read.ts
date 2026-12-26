@@ -2,9 +2,10 @@
 import { and, asc, eq, getTableColumns, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { publicCompanies } from "@/lib/db/queries";
-import { company, deliveryRule, place, product, publicPrice, serviceArea } from "@/lib/db/schema";
+import { company, companyPhoto, deliveryRule, place, product, publicPrice, serviceArea } from "@/lib/db/schema";
 import { NON_PUBLIC_STATUSES, serviceAreaSchema } from "@/lib/db/validation";
 import type { ServiceArea } from "@/lib/geo";
+import { photoUrl } from "@/lib/photos/files";
 import { isLocalDate } from "@/lib/pricing";
 import type { DirectoryCompany } from "./types";
 
@@ -25,7 +26,7 @@ function group<T extends { companyId: string }>(rows: T[]): (id: string) => T[] 
 export async function readCompanies(db: Db): Promise<DirectoryCompany[]> {
   // Joins rather than an id list: D1 allows only 100 bound parameters in a statement.
   const isPublic = notInArray(company.status, [...NON_PUBLIC_STATUSES]);
-  const [companies, areas, rules, products, prices] = await Promise.all([
+  const [companies, areas, rules, products, prices, photos] = await Promise.all([
     publicCompanies(db),
     db
       .select(getTableColumns(serviceArea))
@@ -50,15 +51,23 @@ export async function readCompanies(db: Db): Promise<DirectoryCompany[]> {
       .innerJoin(company, eq(company.id, publicPrice.companyId))
       .where(isPublic)
       .orderBy(asc(publicPrice.amount), asc(publicPrice.id)),
+    db
+      .select({ id: companyPhoto.id, companyId: companyPhoto.companyId })
+      .from(companyPhoto)
+      .innerJoin(company, eq(company.id, companyPhoto.companyId))
+      .where(isPublic)
+      .orderBy(asc(companyPhoto.position), asc(companyPhoto.id)),
   ]);
 
   const areasOf = group(areas);
   const rulesOf = group(rules);
   const productsOf = group(products);
   const pricesOf = group(prices);
+  const photosOf = group(photos);
 
   return companies.map((row) => {
     const own = productsOf(row.id);
+    const [photo] = photosOf(row.id);
     const productTypes = new Map(own.map((p) => [p.id, p.type]));
     return {
       slug: row.slug,
@@ -79,6 +88,7 @@ export async function readCompanies(db: Db): Promise<DirectoryCompany[]> {
       }),
       verified: row.status === "claimed" || row.dataSource === "company",
       availabilityKnown: false,
+      photo: photo && photoUrl(photo.id, "card"),
       lastCheckedAt: row.lastCheckedAt ?? undefined,
       websiteUrl: row.website ?? undefined,
       socialUrls: [row.facebook, row.instagram].filter((url) => url !== null),
