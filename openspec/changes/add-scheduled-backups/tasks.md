@@ -7,14 +7,14 @@
 
 ## 2. Export
 
-- [ ] 2.1 Pure helpers in `src/lib/backup/`: SQL value quoting, object naming, which objects to delete, with tests
-- [ ] 2.2 Export job with Workers tests: excluded tables, new table, failed write, alert
-- [ ] 2.3 Register it in `DAILY_JOBS`
+- [x] 2.1 Pure helpers in `src/lib/backup/`: SQL value quoting, object naming, which objects to delete, with tests
+- [x] 2.2 Export job with Workers tests: excluded tables, new table, failed write, alert
+- [x] 2.3 Register it in `DAILY_JOBS`
 
 ## 3. Restore
 
-- [ ] 3.1 `scripts/backup/restore.ts` and a Workers round-trip test
-- [ ] 3.2 Backup, restore and monthly check written in `docs/setup.md`
+- [x] 3.1 `scripts/backup/restore.ts` and a Workers round-trip test
+- [x] 3.2 Backup, restore and monthly check written in `docs/setup.md`
 
 ## 4. Checks
 

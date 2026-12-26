@@ -1,3 +1,5 @@
+import { runBackup } from "../src/lib/backup/job";
+
 /** Work that the daily cron runs. A change adds one entry to {@link DAILY_JOBS}; the job's code stays in `src/lib/`. */
 export interface JobContext {
   env: Cloudflare.Env;
@@ -9,7 +11,9 @@ export interface DailyJob {
   run(context: JobContext): Promise<void>;
 }
 
-export const DAILY_JOBS: DailyJob[] = [];
+export const DAILY_JOBS: DailyJob[] = [
+  { name: "database-backup", run: runBackup },
+];
 
 /** Runs the jobs one after another. One that throws is logged and does not stop the rest. */
 export async function runDailyJobs(jobs: readonly DailyJob[], context: JobContext): Promise<void> {

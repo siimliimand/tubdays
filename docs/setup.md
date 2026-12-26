@@ -120,6 +120,55 @@ npx wrangler deployments list --env production
 Production is deployed manually with `npm run deploy:production`. Before the first production deploy, set the
 Turnstile secret: `npx wrangler secret put TURNSTILE_SECRET_KEY --env production`.
 
+## Backups
+
+A daily job (`worker/jobs.ts`, cron `0 1 * * *` UTC in staging and production) writes every application table to
+`d1/<environment>/<UTC time>.sql.gz` in a private EU bucket, `portal-backups-<environment>`. No route of the site
+reads that bucket. It keeps 90 days, and always the newest 7. The file holds data only (the schema comes from
+`migrations/`), without the `session` and `login_token` tables.
+
+The buckets were created with `npx wrangler r2 bucket create portal-backups-<env> --jurisdiction eu`.
+
+**Alerts.** Set the address once per environment. Without it a failure only shows in the Worker logs.
+
+```bash
+npx wrangler secret put ALERT_EMAIL --env production   # and --env staging
+```
+
+**Monthly check.** The alert only covers runs that start, so once a month open R2 > `portal-backups-production` in
+the dashboard (EU jurisdiction) and check that there is a file from today or yesterday and that its size has not
+dropped.
+
+**Running it by hand.** Locally: `npm run build`, then `npx wrangler dev --config dist/server/wrangler.json` and open
+`http://localhost:8787/cdn-cgi/handler/scheduled`. On staging or production: Workers & Pages > the Worker > Settings >
+Triggers, or change the cron for one deploy.
+
+### Restoring
+
+For a mistake in the last 30 days, D1 Time Travel is quicker (`npx wrangler d1 time-travel restore`). Use a backup
+file when the database or the history is gone.
+
+1. Download the file from the dashboard, or with its name:
+
+   ```bash
+   npx wrangler r2 object get portal-backups-production/d1/production/<file>.sql.gz --file backup.sql.gz --remote -J eu
+   ```
+
+2. Make an empty database with the schema. For a real recovery, create a new D1 database
+   (`npx wrangler d1 create <name> --jurisdiction=eu`), put its name and ID under the environment in
+   `wrangler.jsonc`, and migrate it: `npx wrangler d1 migrations apply DB --env production --remote`.
+   To only inspect a backup, use a throwaway local one:
+   `npx wrangler d1 migrations apply DB --local --persist-to .wrangler/restore`.
+3. Load the file. The script refuses a database that already has rows.
+
+   ```bash
+   npx tsx scripts/backup/restore.ts backup.sql.gz --env production                  # the new database
+   npx tsx scripts/backup/restore.ts backup.sql.gz --persist-to .wrangler/restore   # a local look
+   ```
+
+4. Deploy, so that the Worker uses the new database. Everyone has to sign in again.
+5. Delete the downloaded file: it contains personal data.
+
 ## Dashboard settings
 
 Domain `tubdays.com`, sender `noreply@mail.tubdays.com`. State on 2026-12-26:
