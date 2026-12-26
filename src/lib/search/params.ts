@@ -1,0 +1,107 @@
+/**
+ * The URL is the search state: `/otsi?asukoht=&lat=&lng=&mk=&tyyp=&tarne=1&ise=1&sort=`.
+ * It holds a settlement name and rounded coordinates, never a street address.
+ */
+import type { ProductType } from "@/lib/db/validation";
+import { PLACES } from "@/data/places-ee";
+import { countyOf } from "@/lib/geo/places";
+import { COUNTY_CODES, type AddressSuggestion, type CustomerPoint, type Point } from "@/lib/geo/types";
+import { PATHS } from "@/lib/seo/url";
+import { PRODUCT_TYPES } from "./constants";
+
+// Imported from the individual files: this module is part of the browser bundle.
+
+/** `best` is the default and is left out of the URL. */
+export const SORT_PARAMS = { best: undefined, price: "hind", distance: "kaugus" } as const;
+export type SortOrder = keyof typeof SORT_PARAMS;
+
+/** About 100 m: enough for distances, too coarse to point at a home. */
+const COORDINATE_DECIMALS = 3;
+const MAX_LABEL_LENGTH = 80;
+
+const ESTONIA = { minLat: 57.5, maxLat: 59.85, minLng: 21.7, maxLng: 28.25 };
+
+export interface SearchQuery {
+  /** Name shown for the location. Only set together with `point`. */
+  label?: string;
+  point?: CustomerPoint;
+  type?: ProductType;
+  /** "Delivers to me". Needs `point`. */
+  delivers: boolean;
+  selfPickup: boolean;
+  /** `distance` needs `point`. */
+  sort: SortOrder;
+}
+
+export const EMPTY_QUERY: SearchQuery = { delivers: false, selfPickup: false, sort: "best" };
+
+export function roundCoordinate(value: number): number {
+  return Number(value.toFixed(COORDINATE_DECIMALS));
+}
+
+export function isInEstonia({ lat, lng }: Point): boolean {
+  return lat >= ESTONIA.minLat && lat <= ESTONIA.maxLat && lng >= ESTONIA.minLng && lng <= ESTONIA.maxLng;
+}
+
+type RawParams = URLSearchParams | Record<string, string | string[] | undefined>;
+
+/** The first value of a parameter, or an empty string. */
+function reader(params: RawParams): (key: string) => string {
+  if (params instanceof URLSearchParams) return (key) => params.get(key) ?? "";
+  return (key) => [params[key] ?? ""].flat()[0] ?? "";
+}
+
+function parsePoint(get: (key: string) => string): CustomerPoint | undefined {
+  const [lat, lng] = [get("lat"), get("lng")];
+  if (!lat.trim() || !lng.trim()) return undefined;
+  const point = { lat: roundCoordinate(Number(lat)), lng: roundCoordinate(Number(lng)) };
+  // NaN and infinities fail the comparisons too.
+  if (!isInEstonia(point)) return undefined;
+  const county = COUNTY_CODES.find((code) => code === get("mk"));
+  return { ...point, countyCode: county ?? countyOf(point) };
+}
+
+/** Missing and unknown values are ignored, so any URL gives a usable search. */
+export function parseSearchParams(params: RawParams): SearchQuery {
+  const get = reader(params);
+  const point = parsePoint(get);
+  const sort = (Object.keys(SORT_PARAMS) as SortOrder[]).find((key) => SORT_PARAMS[key] === get("sort")) ?? "best";
+  return {
+    label: (point && get("asukoht").trim().slice(0, MAX_LABEL_LENGTH)) || undefined,
+    point,
+    type: PRODUCT_TYPES.find((type) => type === get("tyyp")),
+    delivers: point !== undefined && get("tarne") === "1",
+    selfPickup: get("ise") === "1",
+    sort: sort === "distance" && !point ? "best" : sort,
+  };
+}
+
+export function searchUrl({ label, point, type, delivers, selfPickup, sort }: SearchQuery): string {
+  const params = new URLSearchParams();
+  if (point) {
+    if (label) params.set("asukoht", label);
+    params.set("lat", String(roundCoordinate(point.lat)));
+    params.set("lng", String(roundCoordinate(point.lng)));
+    if (point.countyCode) params.set("mk", point.countyCode);
+  }
+  if (type) params.set("tyyp", type);
+  if (delivers && point) params.set("tarne", "1");
+  if (selfPickup) params.set("ise", "1");
+  const sortParam = SORT_PARAMS[sort];
+  if (sortParam && (sort !== "distance" || point)) params.set("sort", sortParam);
+  const query = params.toString();
+  return query ? `${PATHS.search}?${query}` : PATHS.search;
+}
+
+/**
+ * What a chosen address puts in the URL: its settlement, never `label`, which holds the street.
+ * Results without a settlement are named after their county.
+ */
+export function locationFromSuggestion(suggestion: AddressSuggestion): { label?: string; point: CustomerPoint } {
+  const { lat, lng, settlement, countyCode } = suggestion;
+  const county = PLACES.find((place) => place.type === "county" && place.countyCode === countyCode);
+  return {
+    label: settlement || county?.name,
+    point: { lat: roundCoordinate(lat), lng: roundCoordinate(lng), countyCode },
+  };
+}

@@ -9,5 +9,6 @@
   "d1_databases": [{ "binding": "DB", "database_name": "portal-test", "database_id": "local" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "portal-files-test" }],
   "kv_namespaces": [{ "binding": "CACHE", "id": "local" }],
+  "ratelimits": [{ "name": "ADDRESS_RATE_LIMIT", "namespace_id": "2601", "simple": { "limit": 30, "period": 60 } }],
   "send_email": [{ "name": "EMAIL" }]
 }
