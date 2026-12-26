@@ -23,6 +23,9 @@ The app is built with vinext (Vite) and runs on Cloudflare Workers. Config lives
 Custom domains are set with `routes` in `wrangler.jsonc`. The `*.workers.dev` URLs are off, so they cannot
 bypass Cloudflare Access.
 
+Only `production` may be indexed by search engines: `src/proxy.ts` sends `X-Robots-Tag: noindex, nofollow`
+everywhere else.
+
 Bindings and vars are **not inherited** by named environments, so each environment repeats them in `wrangler.jsonc`.
 Resource IDs are not secrets and are committed. Secrets go in `wrangler secret put <NAME> --env <env>`.
 
