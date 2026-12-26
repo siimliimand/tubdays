@@ -19,7 +19,8 @@
     "deploy:production": "vinext-cloudflare deploy --env production",
     "db:generate": "drizzle-kit generate",
     "import:companies": "tsx scripts/import/companies.ts",
-    "seed:places": "tsx scripts/import/places.ts"
+    "seed:places": "tsx scripts/import/places.ts",
+    "seed:dev": "tsx scripts/seed-dev.ts"
   },
   "dependencies": {
     "@vinext/cloudflare": "^1.5.1",
