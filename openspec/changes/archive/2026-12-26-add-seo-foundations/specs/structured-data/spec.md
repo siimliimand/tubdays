@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: LocalBusiness for each company
-`companyJsonLd(company, baseUrl)` SHALL return a schema.org `LocalBusiness` object with `@id` (canonical URL + `#business`), `name`, `url` (the portal page), `sameAs` (company website and social links), `address`/`geo` when known, `telephone` and `email` when public, and `areaServed` (place names or a `GeoCircle` for radius areas). It SHALL omit empty fields instead of outputting empty strings.
+`companyJsonLd(company, baseUrl, now)` SHALL return a schema.org `LocalBusiness` object with `@id` (canonical URL + `#business`), `name`, `url` (the portal page), `sameAs` (company website and social links), `address`/`geo` when known, `telephone` and `email` when public, and `areaServed` (place names or a `GeoCircle` for radius areas). It SHALL omit empty fields instead of outputting empty strings.
 
 #### Scenario: Optional fields omitted
 - **WHEN** a company has no email
@@ -14,7 +14,7 @@
 ### Requirement: Offers follow the price display rule
 Offers SHALL be included according to the company's price status:
 - `none`: no offers
-- `public_from`: `offers` with a `PriceSpecification` that has `minPrice` and `priceCurrency: "EUR"`, only if the price isn't stale (≤ 180 days)
+- `public_from`: `offers` with a `PriceSpecification` that has `minPrice` and `priceCurrency: "EUR"`, only when `priceDisplay` would show it: it has a source and a checked date and isn't stale (≤ 180 days)
 - `confirmed` / `bookable`: offers per product with `minPrice`
 The builders SHALL NEVER output a calculated total price for a customer request.
 

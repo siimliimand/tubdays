@@ -1,7 +1,10 @@
-## ADDED Requirements
+# crawl-and-index Specification
 
+## Purpose
+Control how pages are titled, crawled and indexed: page metadata, canonical and noindex rules, sitemap, robots.txt and llms.txt. Implemented as pure functions in `src/lib/seo/`.
+## Requirements
 ### Requirement: Page metadata patterns
-`pageMeta(kind, data)` SHALL return title, description and canonical URL for the page kinds `home`, `town`, `county`, `company`, `priceGuide`, `ranking`, `legal`. Titles SHALL be at most 60 characters and descriptions at most 160 characters, truncated at a word boundary with "…".
+`pageMeta(kind, data, config)` SHALL return title, description, canonical URL and robots directive for the page kinds `home`, `search`, `town`, `county`, `company`, `priceGuide`, `ranking`, `legal`. Titles SHALL be at most 60 characters and descriptions at most 160 characters, truncated at a word boundary with "…".
 
 #### Scenario: Town page title
 - **WHEN** kind is `town` and the place is Tartu with 7 companies
@@ -12,7 +15,7 @@
 - **THEN** it's truncated at a word boundary to ≤ 60 characters, ending in "…"
 
 ### Requirement: Canonical and noindex rules
-Canonical URLs SHALL be absolute, lowercase paths without query strings or trailing slashes (except the home page). Search result pages (`/otsi`) and any URL with filter query parameters SHALL be marked `noindex, follow`. Hidden or removed companies SHALL NOT have indexable pages.
+Canonical URLs SHALL be absolute, lowercase paths without query strings or trailing slashes (except the home page). Search result pages (`/otsi`) and any URL with filter query parameters (any parameter other than tracking ones such as `utm_*`) SHALL be marked `noindex, follow`. Hidden or removed companies SHALL NOT have indexable pages.
 
 #### Scenario: Search page
 - **WHEN** metadata is built for `/otsi?asukoht=tartu`
@@ -50,3 +53,4 @@ Canonical URLs SHALL be absolute, lowercase paths without query strings or trail
 #### Scenario: Towns listed
 - **WHEN** 20 town pages are given
 - **THEN** the output has a section listing all 20 with absolute links
+

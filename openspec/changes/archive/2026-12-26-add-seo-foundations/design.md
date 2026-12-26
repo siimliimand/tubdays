@@ -12,7 +12,7 @@ and ratings come from the product principles (docs/01 §6, docs/05 §5.3). Searc
 ## Decisions
 
 1. **Plain input interfaces** (`SeoCompany`, `SeoPlace`, `SeoPage`) defined locally, including `priceStatus`, `fromPriceCents`, `priceCheckedAt`. Later code maps DB rows to them. This avoids waiting for the data model.
-2. **Staleness rule:** import `PRICE_STALE_DAYS` from add-pricing-engine if it's already merged; otherwise define `PRICE_STALE_DAYS = 180` locally and reconcile after merging (task 5.2), so there's only one source of truth in the end.
+2. **Staleness rule:** add-pricing-engine is merged, so public offers go through its `priceDisplay`. JSON-LD shows a price exactly when the page would, and `PRICE_STALE_DAYS` stays in one place.
 3. **Typed schema.org objects** with hand-written minimal types. *Alternative:* the `schema-dts` package, which is fine to adopt if it stays a dev-only type dependency.
 4. **Title/description templates** in Estonian live in this module as functions (not the i18n dictionary yet). They can move to i18n when RU/EN are added.
 5. **No date reading inside builders:** `now` and `lastmod` are passed in.
