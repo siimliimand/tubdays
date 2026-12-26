@@ -110,8 +110,9 @@ Domain `tubdays.com`, sender `noreply@mail.tubdays.com`. State on 2026-12-26:
 - [x] **Email Sending** enabled for `mail.tubdays.com` (`npx wrangler email sending enable mail.tubdays.com`);
   SPF, DKIM and DMARC (`p=reject`) records were added automatically. A new domain rejects sends for a few minutes.
 - [x] **Test email from staging** accepted for delivery to the owner's address.
-- [x] **Cloudflare Access**: application "Portal admin" covers `staging.tubdays.com/admin` and `tubdays.com/admin`,
-  policy "Portal owner only" (the owner's email), One-time PIN login. Add `/api/admin` when admin APIs exist.
+- [x] **Cloudflare Access**: "Portal admin" covers `staging.tubdays.com/admin` and "Portal admin (production)" covers
+  `tubdays.com/admin`. Keep one application per hostname: with both in one, login redirected to the hostname without DNS
+  (NXDOMAIN). Both use the policy "Portal owner only" (the owner's email), One-time PIN login. Add `/api/admin` when admin APIs exist.
 - [x] **AI crawlers**: AI bot blocking and Bot Fight Mode are off, and Cloudflare does not manage `robots.txt`.
   See [07-ai-assistants.md](07-ai-assistants.md).
 - [x] **Turnstile** widget `portal` for `localhost`, `staging.tubdays.com`, `tubdays.com`. The site key is
