@@ -10,6 +10,13 @@ export const et = {
   "admin.localDevelopment": "kohalik arendus",
   "admin.services": "Teenused",
   "map.screenReaderNote": "Kaart on illustratiivne. Sama info on loetelus.",
+  "contact.website": "Koduleht",
+  "contact.email": "Saada e-kiri",
+  "contact.facebook": "Facebook",
+  "contact.instagram": "Instagram",
+  "contact.showPhone": "Näita telefoninumbrit",
+  "contact.phoneLoading": "Laen numbrit…",
+  "contact.phoneFailed": "Numbrit ei õnnestunud laadida. Proovi uuesti.",
 } as const;
 
 export type MessageKey = keyof typeof et;
