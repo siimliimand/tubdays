@@ -690,3 +690,36 @@ export const booking = sqliteTable(
     check("booking_order_check", sql`${col(t.blockEnd)} > ${col(t.blockStart)}`),
   ],
 );
+
+/**
+ * A secret iCal link to a company's bookings and blocks, or to those of one unit. Only the SHA-256 of
+ * the token is stored, so a link is shown once. Revoking deletes the row. See `src/lib/calendar-export/`.
+ */
+export const calendarExport = sqliteTable(
+  "calendar_export",
+  {
+    id: id(),
+    companyId: companyId(),
+    /** `null` for the whole company. Cascades: a deleted unit's link must not widen to the company. */
+    unitId: text("unit_id").references(() => unit.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: text("created_at").notNull(),
+    lastFetchedAt: text("last_fetched_at"),
+  },
+  (t) => [
+    uniqueIndex("calendar_export_token_unique").on(t.tokenHash),
+    index("calendar_export_company_idx").on(t.companyId),
+  ],
+);
+
+/** A confirmed booking that overlaps busy time in its unit's calendar. The row stays, so it is flagged once. */
+export const bookingConflict = sqliteTable("booking_conflict", {
+  bookingId: text("booking_id")
+    .primaryKey()
+    .references(() => booking.id, { onDelete: "cascade" }),
+  detectedAt: text("detected_at").notNull(),
+  /** `null` until the email has gone out, so that a failed send is tried again. */
+  emailedAt: text("emailed_at"),
+  /** The company said it is the same booking, written twice. */
+  dismissedAt: text("dismissed_at"),
+});
