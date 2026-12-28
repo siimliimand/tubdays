@@ -78,6 +78,13 @@
       "when": 1798448808155,
       "tag": "0010_booking_setup",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798448961857,
+      "tag": "0011_booking_requests",
+      "breakpoints": true
     }
   ]
 }

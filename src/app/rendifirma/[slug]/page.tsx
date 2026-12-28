@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ClaimLink } from "@/components/account/ClaimLink";
+import { BookButton } from "@/components/booking/BookButton";
 import { AvailabilitySection } from "@/components/calendar/AvailabilitySection";
 import { DataBadge } from "@/components/company/DataBadge";
 import { PriceEstimator } from "@/components/estimate/PriceEstimator";
@@ -53,6 +54,8 @@ export default async function CompanyPage(props: Props) {
       </header>
 
       <PhotoGallery slug={company.slug} />
+
+      <BookButton slug={company.slug} />
 
       <section aria-labelledby="contact" className="flex flex-col gap-2">
         <h2 id="contact" className="text-xl font-semibold">

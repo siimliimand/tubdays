@@ -24,6 +24,8 @@ import {
   type CountyCode,
   type DeliveryParams,
 } from "./validation";
+import { BOOKING_CHANNELS, BOOKING_STATUSES, FULFILMENTS } from "../booking/types";
+import type { PriceSnapshot, TermsSnapshot } from "../booking/types";
 
 /** `pending` until the send is over; `suppressed` when there was no one to send to outside production. */
 export const INQUIRY_STATUSES = ["pending", "sent", "failed", "suppressed"] as const;
@@ -628,4 +630,63 @@ export const dailyMetric = sqliteTable(
     count: integer("count").notNull(),
   },
   (t) => [primaryKey({ columns: [t.day, t.metric, t.dimension] })],
+);
+
+/**
+ * A booking or a request for one. It holds its unit over `[blockStart, blockEnd)` while confirmed, or
+ * while a request has not expired; `unverified` holds nothing. Times are UTC epoch ms, dates are
+ * `YYYY-MM-DD` in Europe/Tallinn. The customer fields are erased on the schedule in
+ * `src/lib/booking/retention.ts`; dates, price and status stay. See `src/lib/booking/`.
+ */
+export const booking = sqliteTable(
+  "booking",
+  {
+    id: id(),
+    companyId: companyId(),
+    productId: text("product_id").references(() => product.id, { onDelete: "set null" }),
+    /** `null` until the request holds a unit. */
+    unitId: text("unit_id").references(() => unit.id, { onDelete: "set null" }),
+    channel: text("channel", { enum: BOOKING_CHANNELS }).notNull(),
+    status: text("status", { enum: BOOKING_STATUSES }).notNull().default("unverified"),
+    startDate: text("start_date").notNull(),
+    /** The day of pick-up. */
+    endDate: text("end_date").notNull(),
+    /** The rental itself, without buffers: delivery window start to pick-up time. */
+    startsAt: integer("starts_ms").notNull(),
+    endsAt: integer("ends_ms").notNull(),
+    blockStart: integer("block_start_ms").notNull(),
+    blockEnd: integer("block_end_ms").notNull(),
+    fulfilment: text("fulfilment", { enum: FULFILMENTS }).notNull(),
+    address: text("address"),
+    lat: real("lat"),
+    lng: real("lng"),
+    customerName: text("customer_name"),
+    customerEmail: text("customer_email"),
+    customerPhone: text("customer_phone"),
+    notes: text("notes"),
+    /** Cents with VAT, as shown to the customer. A manual booking may have none. */
+    priceTotal: integer("price_total"),
+    priceSnapshot: text("price_snapshot", { mode: "json" }).$type<PriceSnapshot>().notNull(),
+    termsSnapshot: text("terms_snapshot", { mode: "json" }).$type<TermsSnapshot>().notNull(),
+    createdAt: text("created_at").notNull(),
+    /** When the customer confirmed the email, or the company entered the booking. */
+    requestedAt: integer("requested_ms"),
+    /** While `unverified` the end of the emailed link, then the end of the hold. */
+    expiresAt: integer("expires_ms"),
+    /** SHA-256 of the token in the customer's link. */
+    tokenHash: text("token_hash"),
+    decidedAt: text("decided_at"),
+    cancelReason: text("cancel_reason"),
+  },
+  (t) => [
+    index("booking_company_status_idx").on(t.companyId, t.status),
+    index("booking_unit_start_idx").on(t.unitId, t.blockStart),
+    index("booking_status_expires_idx").on(t.status, t.expiresAt),
+    index("booking_email_idx").on(t.customerEmail),
+    uniqueIndex("booking_token_unique").on(t.tokenHash),
+    check("booking_channel_check", oneOf(t.channel, BOOKING_CHANNELS)),
+    check("booking_status_check", oneOf(t.status, BOOKING_STATUSES)),
+    check("booking_fulfilment_check", oneOf(t.fulfilment, FULFILMENTS)),
+    check("booking_order_check", sql`${col(t.blockEnd)} > ${col(t.blockStart)}`),
+  ],
 );

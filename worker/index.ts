@@ -2,6 +2,8 @@
 import site from "vinext/server/fetch-handler";
 import { jobsFor, runDailyJobs } from "./jobs";
 
+export { BookingWorkflow } from "../src/lib/booking/workflow";
+
 export default {
   fetch: (request, env, ctx) => site.fetch(request, env, ctx),
   async scheduled(controller, env) {
