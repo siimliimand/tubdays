@@ -6,6 +6,7 @@ import { ContactFields, OfferFields } from "@/components/account/fields";
 import { Completeness, StatsTable } from "@/components/account/overview";
 import { AdminForm, FieldError } from "@/components/admin/form";
 import { BookingLinks } from "@/components/booking-setup/BookingLinks";
+import { NewTerms } from "@/components/booking/NewTerms";
 import { CalendarLink } from "@/components/calendar/CalendarLink";
 import { RatesLink } from "@/components/estimate/RatesLink";
 import { BUTTON, HEADING, HINT, INPUT, SUBHEADING } from "@/components/admin/styles";
@@ -14,6 +15,7 @@ import { PhotoLink } from "@/components/photos/PhotoLink";
 import { todayInTallinn } from "@/lib/admin/dates";
 import { getCompanyDetail } from "@/lib/admin/queries";
 import { openRemoval } from "@/lib/account/claim";
+import { acceptedCurrentTerms } from "@/lib/account/edit";
 import { missingParts, oldestPriceAge } from "@/lib/account/completeness";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
@@ -38,7 +40,7 @@ export const metadata: Metadata = { title: t("account.home.title") };
 export const instant = false;
 
 export default async function DashboardPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { access } = await requireCompany((await params).slug);
+  const { user, access } = await requireCompany((await params).slug);
   const db = accountDb();
   const detail = (await getCompanyDetail(db, access.id)) ?? notFound();
   const { company, products } = detail;
@@ -150,6 +152,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
       <CalendarLink slug={company.slug} />
       <PhotoLink slug={company.slug} />
       <RatesLink slug={company.slug} />
+      {!(await acceptedCurrentTerms(db, company.id, user.id)) && <NewTerms slug={company.slug} />}
       <BookingLinks slug={company.slug} readiness={await bookingReady(db, company.id, new Date())} />
 
       {priceAge !== null && (

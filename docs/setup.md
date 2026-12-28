@@ -181,6 +181,20 @@ check in the received message's headers that SPF, DKIM and DMARC pass and that i
 
 The statistics email is sent by the daily job on the 1st of a month; one that failed is tried again up to the 7th.
 
+## Booking requests
+
+`wrangler.jsonc` declares a Workflow per environment (binding `BOOKING_WORKFLOW`, `booking-<environment>`) and the
+`BOOKING_RATE_LIMIT` rate limit. Both are created by a deploy; there is nothing to set up by hand. `npm run dev` runs
+Workflows locally.
+
+Booking uses what is already set up: Turnstile, the site's sender address, the daily cron (which corrects statuses and
+erases old personal data) and, outside production, `EMAIL_TEST_RECIPIENT` for every booking email. Each Workflow
+instance holds only the booking's id. A lost instance costs a reminder: holds end by themselves.
+
+Before the first real booking: a lawyer's review of `/firmade-tingimused` (with the data processing agreement) and of
+the booking section of `/privaatsus`. Companies that accepted earlier terms are asked on their dashboard to accept the
+new ones, and booking stays off until they do.
+
 ## Calendar links
 
 Companies' calendar links are stored encrypted with `FEED_KEY`, 32 random bytes in base64, one per environment:

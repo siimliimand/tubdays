@@ -1,6 +1,7 @@
 /* Draft: needs the owner's and a lawyer's review before production (docs/05 §5.4). */
 import type { Metadata } from "next";
 import { AccountPrivacy } from "@/components/account/AccountPrivacy";
+import { BookingPrivacy } from "@/components/booking/BookingPrivacy";
 import { CalendarPrivacy } from "@/components/calendar/CalendarPrivacy";
 import { InquiryPrivacy } from "@/components/inquiry/InquiryPrivacy";
 import { MetricsPrivacy } from "@/components/metrics/MetricsPrivacy";
@@ -34,6 +35,7 @@ export default function PrivacyPage() {
         piiramiseks ega salvesta seda. Seadme asukohta küsime ainult siis, kui vajutate vastavat nuppu.
       </p>
       <InquiryPrivacy />
+      <BookingPrivacy />
       <AccountPrivacy />
       <CalendarPrivacy />
       <OutreachPrivacy />

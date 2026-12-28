@@ -65,7 +65,7 @@ export function defaultMode(
 const no = (reason: NoTotalReason, requiredDays?: number): Estimate => ({ ok: false, reason, requiredDays });
 
 /** The rule and distance that get the tub to the customer, or why there is none. */
-function fulfilment(company: DirectoryCompany, { mode, point }: EstimateRequest) {
+export function fulfilment(company: DirectoryCompany, { mode, point }: Pick<EstimateRequest, "mode" | "point">) {
   if (mode === "pickup") {
     if (!company.selfPickup) return no("NO_PICKUP");
     const rule: DeliveryRule = { id: "pickup", type: "free", selfPickup: true };

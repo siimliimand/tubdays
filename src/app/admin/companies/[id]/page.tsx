@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { saveCompanyDetails, saveCompanyOffer, saveCompanyOutreach, withdrawFromPublic } from "@/app/admin/actions";
 import { BookingPilot } from "@/components/booking-setup/BookingPilot";
+import { FutureBookingsWarning } from "@/components/booking/FutureBookingsWarning";
 import { DetailsFields, OfferFields, OutreachFields, WithdrawFields } from "@/components/admin/CompanyFields";
 import { AdminForm } from "@/components/admin/form";
 import { AdminPhotos } from "@/components/photos/AdminPhotos";
@@ -76,6 +77,7 @@ async function Company({ params }: { params: Params }) {
         <section className="flex flex-col gap-3 rounded border border-red-600/40 p-4">
           <h2 className={SUBHEADING}>{t("admin.withdraw.heading")}</h2>
           <p className={HINT}>{t("admin.withdraw.hint")}</p>
+          <FutureBookingsWarning companyId={company.id} />
           <AdminForm
             action={withdrawFromPublic}
             version={company.status}

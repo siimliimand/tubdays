@@ -2,7 +2,7 @@
  * What a linked user changes. Callers have checked that the company is editable by this user, and
  * expire the directory cache afterwards. Each write records the values from before it.
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { saveOffer, type WriteResult } from "@/lib/admin/companies";
 import type { OfferInput } from "@/lib/admin/forms";
 import type { CompanyDetail } from "@/lib/admin/queries";
@@ -18,12 +18,28 @@ import { TERMS_VERSION } from "./terms";
 const audit = (db: AccountDb, companyId: string, userId: string, action: string, previous: unknown, now: Date) =>
   db.insert(companyAudit).values({ companyId, userId, action, previous, createdAt: now.toISOString() });
 
+const linkOf = (companyId: string, userId: string) =>
+  and(eq(companyUser.companyId, companyId), eq(companyUser.userId, userId));
+
+/** Whether the user accepted the terms as they are now. An older version still allows editing. */
+export async function acceptedCurrentTerms(db: AccountDb, companyId: string, userId: string): Promise<boolean> {
+  const link = await db
+    .select({ termsVersion: companyUser.termsVersion })
+    .from(companyUser)
+    .where(linkOf(companyId, userId))
+    .get();
+  return link?.termsVersion === TERMS_VERSION;
+}
+
 export async function acceptTerms(db: AccountDb, companyId: string, userId: string, now = new Date()) {
   await db
     .update(companyUser)
     .set({ termsVersion: TERMS_VERSION, termsAcceptedAt: now.toISOString() })
     .where(
-      and(eq(companyUser.companyId, companyId), eq(companyUser.userId, userId), isNull(companyUser.termsVersion)),
+      and(
+        linkOf(companyId, userId),
+        or(isNull(companyUser.termsVersion), ne(companyUser.termsVersion, TERMS_VERSION)),
+      ),
     );
 }
 

@@ -29,7 +29,8 @@ export default function CompanyTermsPage() {
       <p>
         Portaalis on Eesti tünnirendi firmade kataloog. Lehe üle võtnud firma saab hallata oma kirjeldust, kontakte,
         tooteid, „alates“ hindu, teeninduspiirkonda ja tarneinfot ning näha oma lehe vaatamiste ja klõpsude arvu.
-        Teenus on tasuta.
+        Katseprogrammi lubatud firma saab lisaks broneeringusoove vastu võtta portaalis, oma kodulehel ja
+        broneerimislingil. Teenus on tasuta.
       </p>
       <h2>Kes tohib lehe üle võtta</h2>
       <p>
@@ -45,6 +46,65 @@ export default function CompanyTermsPage() {
         oma sisule jääb teile.
       </p>
       <p>Keelatud on ebaõige, eksitav, õigusvastane või teiste õigusi rikkuv sisu.</p>
+      <h2>Broneerimine</h2>
+      <p>
+        Rendileping sõlmitakse kliendi ja teie firma vahel. Portaal on vahendaja, ei võta vastu makseid ega ole lepingu
+        pool. Broneerimist sisse lülitades kohustute:
+      </p>
+      <ul>
+        <li>vastama broneeringusoovile 24 tunni jooksul; vastamata soov aegub ja aeg vabaneb;</li>
+        <li>hoidma tünnid, hinnad, ajad, kalendri ja tingimused õigena;</li>
+        <li>täitma kinnitatud broneeringu kliendile näidatud hinna ja tingimustega;</li>
+        <li>tühistama kinnitatud broneeringu ainult mõjuval põhjusel ja kirja panema põhjuse, mida klient näeb;</li>
+        <li>täitma tarbija ees kehtivaid seadusest tulenevaid kohustusi ja lahendama kliendi kaebused.</li>
+      </ul>
+      <p>
+        Teie kodulehel, broneerimislingil ja teie sisestatud broneeringute kirjades me teisi firmasid ei näita. Portaalist
+        tulnud kliendile võime tagasi lükatud, aegunud või teie tühistatud soovi järel pakkuda teisi vabu pakkumisi.
+      </p>
+      <h2>Andmetöötlusleping</h2>
+      <p>
+        See osa on isikuandmete kaitse üldmääruse artikli 28 kohane leping. Kodulehel, broneerimislingil ja teie enda
+        sisestatud broneeringute puhul olete teie kliendi andmete vastutav töötleja ja meie volitatud töötleja. Portaali
+        kaudu saadetud soovi andmete eest vastutame meie kuni nende edastamiseni; teile jõudnud andmete edasise kasutamise
+        eest vastutate teie.
+      </p>
+      <ul>
+        <li>
+          <strong>Sisu ja kestus:</strong> broneeringute vastuvõtmine ja haldamine nii kaua, kui teenust kasutate.
+        </li>
+        <li>
+          <strong>Andmed ja isikud:</strong> teie klientide nimi, e-posti aadress, telefoninumber, tarneaadress,
+          märkused ja broneeringu andmed.
+        </li>
+        <li>
+          <strong>Juhised:</strong> töötleme andmeid ainult teie juhiste ja nende tingimuste järgi ega kasuta neid oma
+          turunduseks. Teatame, kui juhis on meie hinnangul seadusega vastuolus.
+        </li>
+        <li>
+          <strong>Turvalisus:</strong> andmetele pääsevad ligi ainult konfidentsiaalsuskohustusega isikud; kasutame
+          asjakohaseid tehnilisi ja korralduslikke meetmeid.
+        </li>
+        <li>
+          <strong>Alltöötlejad:</strong> Cloudflare, Inc. (majutus, andmebaas, e-post). Uuest alltöötlejast teatame 15
+          päeva ette ja teil on õigus vastu väita.
+        </li>
+        <li>
+          <strong>Abi:</strong> aitame vastata andmesubjekti taotlustele ning teatame isikuandmetega seotud rikkumisest
+          põhjendamatu viivituseta, hiljemalt 48 tunni jooksul pärast teada saamist.
+        </li>
+        <li>
+          <strong>Kustutamine:</strong> kustutame isikuandmed <Link href="/privaatsus">privaatsusteates</Link> kirjas
+          tähtaegadel, teenuse lõppemisel teie soovil varem, pärast seda kui olete saanud neist koopia.
+        </li>
+        <li>
+          <strong>Kontroll:</strong> anname teile teabe, mis on vajalik kohustuste täitmise kontrollimiseks, ja
+          võimaldame mõistlikul viisil auditit.
+        </li>
+      </ul>
+      <p>
+        Teie kohustus on, et teil oleks andmete töötlemiseks õiguslik alus ja et kliente oleks sellest teavitatud.
+      </p>
       <h2>Järjestus</h2>
       <p>
         Firmade järjekorra põhimõtted on kirjas lehel <Link href={PATHS.ranking}>kuidas järjestame</Link>. Järjekohta ei

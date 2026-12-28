@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminForm, Field, FieldError } from "@/components/admin/form";
+import { FutureBookingsWarning } from "@/components/booking/FutureBookingsWarning";
 import { BUTTON, HEADING, HINT, INPUT, ROW, SUBHEADING } from "@/components/admin/styles";
 import { requireAdmin } from "@/lib/admin/auth";
 import { claimQueue } from "@/lib/account/claim";
@@ -81,10 +82,13 @@ async function Claims() {
                   </AdminForm>
                 </>
               ) : (
-                <AdminForm action={carryOutRemoval} buttons={button(t("account.admin.remove"))}>
-                  {id}
-                  <Confirm />
-                </AdminForm>
+                <>
+                  <FutureBookingsWarning companyId={request.companyId} />
+                  <AdminForm action={carryOutRemoval} buttons={button(t("account.admin.remove"))}>
+                    {id}
+                    <Confirm />
+                  </AdminForm>
+                </>
               )}
               <AdminForm action={rejectClaimRequest} buttons={button(t("account.admin.reject"))}>
                 {id}
@@ -106,6 +110,7 @@ async function Claims() {
               · {link.email} · {day(link.linkedAt)}
               {!link.termsAcceptedAt && ` · ${t("account.admin.noTerms")}`}
             </p>
+            <FutureBookingsWarning companyId={link.companyId} />
             <AdminForm action={removeAccess} buttons={button(t("account.admin.unlink"))}>
               <input type="hidden" name="companyId" value={link.companyId} />
               <input type="hidden" name="userId" value={link.userId} />

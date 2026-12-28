@@ -8,7 +8,8 @@ import { t } from "@/lib/i18n";
 export function Checklist({ slug, missing }: { slug: string; missing: readonly MissingPart[] }) {
   const base = `/minu/${encodeURIComponent(slug)}`;
   const fix: Partial<Record<MissingPart, string>> = {
-    terms: "/firmade-tingimused",
+    // The dashboard asks there to accept the current terms.
+    terms: `${base}#terms`,
     unit: `${base}/broneerimine#units`,
     rate: `${base}/hinnad`,
     fulfilment: base,
