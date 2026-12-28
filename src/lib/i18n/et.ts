@@ -1046,6 +1046,22 @@ export const et = {
   "booking.manual.unitError": "Valige tünn või saun.",
   "booking.manual.noTimes": "Määrake esmalt broneerimise seadetes tarne- ja tagastusajad.",
   "booking.manual.noUnits": "Lisage esmalt broneerimise seadetes tünn või saun.",
+  "widget.off": "Veebis broneerimine pole praegu avatud. Võtke ettevõttega otse ühendust.",
+  "widget.poweredBy": "Broneerimist võimaldab tubdays.com",
+  "widget.failed": "Lehe laadimine ebaõnnestus.",
+  "widget.retry": "Proovi uuesti",
+  "widget.share.title": "Broneerimislink ja vidin",
+  "widget.share.back": "Tagasi ettevõtte lehele",
+  "widget.share.intro": "Võtke broneeringuid vastu oma kanalites. Neil lehtedel on ainult teie ettevõte.",
+  "widget.share.off": "Veebis broneerimine pole veel sisse lülitatud. Link ja vidin hakkavad tööle, kui see on sisse lülitatud.",
+  "widget.share.copy": "Kopeeri",
+  "widget.share.copied": "Kopeeritud",
+  "widget.share.link": "Broneerimislink",
+  "widget.share.link.hint": "Lisage see oma Facebooki või Instagrami profiilile või saatke kliendile.",
+  "widget.share.script": "Vidin kodulehele",
+  "widget.share.script.hint": "Kleepige lehe HTML-i sinna, kus broneerimine peaks näha olema. Lisage data-button=\"Broneeri\", kui soovite nuppu, mis avab broneerimise, ja data-color=\"#0a7f5c\" nupu värvi muutmiseks.",
+  "widget.share.iframe": "Raam (iframe)",
+  "widget.share.iframe.hint": "Kui teie kodulehe tööriist skripte ei luba, kasutage seda. Raami kõrgus on fikseeritud.",
 } as const;
 
 export type MessageKey = keyof typeof et;

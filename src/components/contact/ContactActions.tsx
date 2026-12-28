@@ -9,7 +9,7 @@ import type { ContactActionsProps, TrackViewProps } from "./types";
 const ACTION =
   "inline-flex min-h-11 items-center rounded-md border border-zinc-300 px-4 py-2 font-medium hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-900";
 
-export function ContactActions({ slug, from, contacts }: ContactActionsProps) {
+export function ContactActions({ slug, from, contacts, newTab }: ContactActionsProps) {
   if (!Object.values(contacts).some(Boolean)) return null;
   const page = cleanFrom(from);
 
@@ -24,7 +24,7 @@ export function ContactActions({ slug, from, contacts }: ContactActionsProps) {
       {TARGETS.filter((to) => contacts[to]).map((to) => (
         <li key={to}>
           {/* A plain link: `next/link` would prefetch it and count a click nobody made. */}
-          <a href={goPath(slug, to, page)} rel="nofollow" className={ACTION}>
+          <a href={goPath(slug, to, page)} rel="nofollow" target={newTab ? "_blank" : undefined} className={ACTION}>
             {t(`contact.${to}`)}
           </a>
         </li>

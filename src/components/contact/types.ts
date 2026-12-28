@@ -14,4 +14,6 @@ export interface TrackViewProps {
 
 export interface ContactActionsProps extends TrackViewProps {
   contacts: ContactFlags;
+  /** For a page in a frame: the sites behind the links refuse to be framed. */
+  newTab?: boolean;
 }

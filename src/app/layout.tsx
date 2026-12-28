@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { PortalChrome } from "@/components/layout/PortalChrome";
 import { t } from "@/lib/i18n";
 import { Analytics } from "./_components/analytics";
 
@@ -28,10 +29,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header />
+        <PortalChrome>
+          <Header />
+        </PortalChrome>
         {children}
-        <Footer />
-        <Analytics />
+        <PortalChrome>
+          <Footer />
+        </PortalChrome>
+        {/* The path of a booking's page holds its secret token, which analytics must not see. */}
+        <PortalChrome hiddenOn={["/broneering/"]}>
+          <Analytics />
+        </PortalChrome>
       </body>
     </html>
   );
