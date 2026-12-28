@@ -24,6 +24,7 @@ describe("parseFeedForm", () => {
         label: "Suur tünn",
         url: "https://calendar.example.com/a.ics",
         productType: "wood_tub",
+        unitId: null,
         allDayOnly: true,
         includeKeywords: ["tünn", "rent"],
         excludeKeywords: ["hooldus", "vaba"],
@@ -42,6 +43,11 @@ describe("parseFeedForm", () => {
   it("keeps the stored link when the field is left empty while editing", () => {
     expect(parse({ label: "A" }, false)).toMatchObject({ ok: true, value: { url: null, productType: null } });
     expect(parse({ label: "A", url: "https://localhost/a" }, false)).toMatchObject({ ok: false });
+  });
+
+  it("reads the chosen unit", () => {
+    expect(parse({ label: "A", unitId: "u1" }, false)).toMatchObject({ ok: true, value: { unitId: "u1" } });
+    expect(parse({ label: "A", unitId: "" }, false)).toMatchObject({ ok: true, value: { unitId: null } });
   });
 
   it("limits the filters", () => {

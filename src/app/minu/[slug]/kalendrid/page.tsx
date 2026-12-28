@@ -6,6 +6,7 @@ import { BUTTON, HEADING, HINT, ROW, SUBHEADING } from "@/components/admin/style
 import { FeedFields } from "@/components/calendar/FeedFields";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
+import { readInventory } from "@/lib/booking-setup/store";
 import { errorText } from "@/lib/calendar/errors";
 import { listFeeds, type ListedFeed } from "@/lib/calendar/feeds";
 import { MAX_FEEDS } from "@/lib/calendar/types";
@@ -24,7 +25,19 @@ export default async function CalendarsPage({ params }: { params: Promise<{ slug
   const back = `/minu/${encodeURIComponent(access.slug)}`;
   // The dashboard says why, or asks for the terms.
   if (!access.editable) redirect(back);
-  const feeds = await listFeeds(accountDb(), access.id);
+  const db = accountDb();
+  const [feeds, { products, units: stored }] = await Promise.all([
+    listFeeds(db, access.id),
+    readInventory(db, access.id),
+  ]);
+  const units = stored.map((unit) => ({
+    ...unit,
+    active: unit.active && products.some((product) => product.id === unit.productId && product.active),
+  }));
+  const inUse = units.filter((unit) => unit.active);
+  const unassigned = inUse.length > 0 && feeds.some((feed) => !inUse.some((unit) => unit.id === feed.unitId));
+  // With one tub and no calendar yet there is nothing to choose.
+  const preselected = inUse.length === 1 && feeds.length === 0 ? inUse[0].id : "";
   const slug = <input type="hidden" name="slug" value={access.slug} />;
 
   return (
@@ -51,6 +64,12 @@ export default async function CalendarsPage({ params }: { params: Promise<{ slug
         <p className={HINT}>{t("calendar.howTo.secret")}</p>
       </section>
 
+      {unassigned && (
+        <p role="status" className="rounded border border-amber-500 p-3 text-sm">
+          {t("setup.feed.unassigned")}
+        </p>
+      )}
+
       {feeds.map((feed) => (
         <article key={feed.id} className={`${ROW} flex flex-col gap-3 pt-4`}>
           <h2 className={SUBHEADING}>{feed.label}</h2>
@@ -58,7 +77,7 @@ export default async function CalendarsPage({ params }: { params: Promise<{ slug
           <AdminForm action={saveCalendar} version={JSON.stringify(feed)}>
             {slug}
             <input type="hidden" name="feed" value={feed.id} />
-            <FeedFields feed={feed} />
+            <FeedFields feed={feed} units={units} />
           </AdminForm>
           <AdminForm
             action={removeCalendar}
@@ -88,7 +107,7 @@ export default async function CalendarsPage({ params }: { params: Promise<{ slug
             }
           >
             {slug}
-            <FeedFields />
+            <FeedFields units={units} unitId={preselected} />
           </AdminForm>
         ) : (
           <p>{t("calendar.error.limit")}</p>

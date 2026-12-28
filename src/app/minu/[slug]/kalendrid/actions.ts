@@ -38,7 +38,8 @@ function answer(result: FeedResult): FormState {
     return { saved: true };
   }
   if ("code" in result) return { errors: { url: errorText(result.code) } };
-  return { errors: { form: t(result.reason === "limit" ? "calendar.error.limit" : "calendar.error.missing") } };
+  const reasons = { limit: "calendar.error.limit", missing: "calendar.error.missing", unit: "setup.error.unitMissing" } as const;
+  return { errors: { form: t(reasons[result.reason]) } };
 }
 
 export async function addCalendar(_state: FormState, form: FormData): Promise<FormState> {

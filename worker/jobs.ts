@@ -1,4 +1,5 @@
 import { cleanupAccounts } from "../src/lib/account/cleanup";
+import { purgeOldBlocks } from "../src/lib/booking-setup/purge";
 import { syncFeeds } from "../src/lib/calendar/sync";
 import { runBackup } from "../src/lib/backup/job";
 import { createDb } from "../src/lib/db/client";
@@ -29,6 +30,7 @@ export const DAILY_JOBS: DailyJob[] = [
   { name: "photo-cleanup", run: cleanupPhotos },
   { name: "company-reminders", run: sendReminders },
   { name: "demand-snapshot", run: snapshotCompanies },
+  { name: "booking-block-purge", run: ({ env, now }) => purgeOldBlocks(createDb(env.DB), now) },
   // Stays last: it reports how the others went. Add new jobs above it.
   { name: "operator-summary", run: (context) => sendOperatorSummary(context, cronJobNames()) },
 ];

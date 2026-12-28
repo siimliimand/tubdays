@@ -4,7 +4,7 @@
  */
 import { and, asc, count, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
-import { calendarFeed } from "@/lib/db/schema";
+import { calendarFeed, product, unit } from "@/lib/db/schema";
 import { decryptFeedUrl, encryptFeedUrl } from "./crypto";
 import type { FeedInput, FeedSettings } from "./forms";
 import { readFeed, type ReadErrorCode, type Send } from "./read-feed";
@@ -19,6 +19,7 @@ export function listFeeds(db: Db, companyId: string) {
       urlHost: calendarFeed.urlHost,
       label: calendarFeed.label,
       productType: calendarFeed.productType,
+      unitId: calendarFeed.unitId,
       allDayOnly: calendarFeed.allDayOnly,
       includeKeywords: calendarFeed.includeKeywords,
       excludeKeywords: calendarFeed.excludeKeywords,
@@ -41,11 +42,23 @@ export interface Store {
   fetch?: Send;
 }
 
-export type FeedResult = { ok: true } | { ok: false; reason: "limit" | "missing" } | { ok: false; code: ReadErrorCode };
+export type FeedResult = { ok: true } | { ok: false; reason: "limit" | "missing" | "unit" } | { ok: false; code: ReadErrorCode };
 
-const settingsOf = ({ label, productType, allDayOnly, includeKeywords, excludeKeywords }: FeedInput): FeedSettings => ({
+/** Whether `unitId` is a unit of the company, or no unit at all. */
+async function ownUnit(db: Db, companyId: string, unitId: string | null): Promise<boolean> {
+  if (unitId === null) return true;
+  const [found] = await db
+    .select({ id: unit.id })
+    .from(unit)
+    .innerJoin(product, eq(product.id, unit.productId))
+    .where(and(eq(unit.id, unitId), eq(product.companyId, companyId)));
+  return Boolean(found);
+}
+
+const settingsOf = ({ label, productType, unitId, allDayOnly, includeKeywords, excludeKeywords }: FeedInput): FeedSettings => ({
   label,
   productType,
+  unitId,
   allDayOnly,
   includeKeywords,
   excludeKeywords,
@@ -60,6 +73,7 @@ export async function addFeed(
 ): Promise<FeedResult> {
   const [{ total }] = await db.select({ total: count() }).from(calendarFeed).where(eq(calendarFeed.companyId, companyId));
   if (total >= MAX_FEEDS) return { ok: false, reason: "limit" };
+  if (!(await ownUnit(db, companyId, input.unitId))) return { ok: false, reason: "unit" };
   const read = await readFeed(input.url, input, now, { fetch });
   if (!read.ok) return read;
 
@@ -90,6 +104,7 @@ export async function updateFeed(
   const own = and(eq(calendarFeed.id, feedId), eq(calendarFeed.companyId, companyId));
   const [stored] = await db.select().from(calendarFeed).where(own);
   if (!stored) return { ok: false, reason: "missing" };
+  if (!(await ownUnit(db, companyId, input.unitId))) return { ok: false, reason: "unit" };
 
   const url = input.url ?? (await decryptFeedUrl(key, stored.urlEncrypted));
   const read = url ? await readFeed(url, input, now, { fetch }) : ({ ok: false, code: "UNREADABLE" } as const);

@@ -1,7 +1,7 @@
 /** The availability section of a company page. Read at request time, outside the directory cache. */
 import { connection } from "next/server";
-import { companyAvailability, isTrusted } from "@/lib/calendar/availability";
-import { feedStates } from "@/lib/calendar/queries";
+import { isTrusted, stateAvailability } from "@/lib/calendar/availability";
+import { calendarStates } from "@/lib/calendar/queries";
 import { createDb } from "@/lib/db/client";
 import { formatDate, message } from "@/lib/directory/format";
 import { estonianDate } from "@/lib/directory/today";
@@ -19,11 +19,17 @@ export async function AvailabilitySection({ slug }: { slug: string }) {
   const today = estonianDate(now);
   const end = addDays(today, WEEKS_SHOWN * 7);
   const range = { from: today, to: addDays(end, -1) };
-  const feeds = (await feedStates(createDb(getBinding("DB")), range, slug)).get(slug) ?? [];
+  const state = (await calendarStates(createDb(getBinding("DB")), range, now, slug)).get(slug) ?? {
+    feeds: [],
+    units: [],
+    bookingOn: false,
+  };
+  // With units only the calendars assigned to one count.
+  const feeds = state.units.length ? state.units.flatMap((unit) => unit.feeds) : state.feeds;
 
   const days = eachDay(today, end).map((date) => ({
     date,
-    value: companyAvailability(feeds, { from: date, to: date }, now),
+    value: stateAvailability(state, { from: date, to: date }, now),
   }));
   // The oldest read that the days rest on; with none to trust, the latest there was.
   const reads = feeds.flatMap((feed) => feed.lastSuccessAt ?? []).sort();
@@ -40,7 +46,7 @@ export async function AvailabilitySection({ slug }: { slug: string }) {
       ) : (
         <AvailabilityWeeks days={days} />
       )}
-      {feeds.length > 0 && (
+      {(feeds.length > 0 || state.bookingOn) && (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {lastRead &&
             `${message("calendar.section.lastRead", {

@@ -5,7 +5,9 @@ import {
   isAvailabilityKnown,
   mergeBusy,
   rangeInterval,
+  stateAvailability,
   type FeedState,
+  type UnitState,
 } from "./availability";
 
 const now = new Date("2027-03-01T12:00:00Z");
@@ -118,5 +120,53 @@ describe("mergeBusy", () => {
       { start: 10, end: 20 },
     ]);
     expect(times[0]).toEqual({ start: 10, end: 20 });
+  });
+});
+
+describe("companies with units", () => {
+  const unit = (extra: Partial<UnitState> = {}): UnitState => ({ productType: "wood_tub", feeds: [], taken: [], ...extra });
+  const company = (units: UnitState[], bookingOn = true) => ({ feeds: [], units, bookingOn });
+  const answer = (units: UnitState[], bookingOn = true) =>
+    stateAvailability(company(units, bookingOn), day("2027-03-10"), now);
+
+  it("is booked when the only unit has no calendar and the day is blocked", () => {
+    expect(answer([unit({ taken })])).toBe("booked");
+  });
+
+  it("is unknown when booking is off and the only unit has no calendar", () => {
+    expect(answer([unit()], false)).toBe("unknown");
+    expect(answer([unit({ taken })], false)).toBe("unknown");
+    expect(answer([unit()])).toBe("free");
+  });
+
+  it("is free when one unit is, booked when all are", () => {
+    expect(answer([unit({ taken }), unit()])).toBe("free");
+    expect(answer([unit({ taken }), unit({ feeds: [feed({ busy: taken })] })])).toBe("booked");
+    expect(answer([unit({ taken }), unit()], false)).toBe("unknown");
+  });
+
+  it("takes a unit from its calendar and its blocks together", () => {
+    expect(answer([unit({ feeds: [feed()], taken })], false)).toBe("booked");
+    expect(answer([unit({ feeds: [feed()] })], false)).toBe("free");
+    expect(answer([unit({ feeds: [feed(), feed({ busy: taken })] })])).toBe("booked");
+  });
+
+  it("is unknown for a unit whose calendar is not trusted", () => {
+    const stale = feed({ lastSuccessAt: "2027-02-27T11:00:00.000Z" });
+    expect(answer([unit({ feeds: [stale] })])).toBe("unknown");
+    expect(answer([unit({ feeds: [feed(), stale] })])).toBe("unknown");
+    expect(answer([unit({ feeds: [feed({ hasWarnings: true })] })])).toBe("unknown");
+  });
+
+  it("looks at the units of the asked type", () => {
+    const units = [unit({ taken }), unit({ productType: "sauna" })];
+    const ask = (type: "wood_tub" | "sauna" | "jacuzzi") =>
+      stateAvailability(company(units), day("2027-03-10"), now, type);
+    expect([ask("wood_tub"), ask("sauna"), ask("jacuzzi")]).toEqual(["booked", "free", "unknown"]);
+  });
+
+  it("keeps the feed-per-tub rule without units, whatever booking says", () => {
+    expect(stateAvailability({ feeds: [feed()], units: [], bookingOn: true }, day("2027-03-10"), now)).toBe("free");
+    expect(stateAvailability({ feeds: [], units: [], bookingOn: true }, day("2027-03-10"), now)).toBe("unknown");
   });
 });

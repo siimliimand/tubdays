@@ -17,6 +17,7 @@ import { openRemoval } from "@/lib/account/claim";
 import { missingParts, oldestPriceAge } from "@/lib/account/completeness";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
+import { bookingReady } from "@/lib/booking-setup/ready";
 import { readRates } from "@/lib/estimate/rates";
 import { companyStats } from "@/lib/account/stats";
 import { hasPhoto } from "@/lib/photos/has";
@@ -149,7 +150,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
       <CalendarLink slug={company.slug} />
       <PhotoLink slug={company.slug} />
       <RatesLink slug={company.slug} />
-      <BookingLinks slug={company.slug} />
+      <BookingLinks slug={company.slug} readiness={await bookingReady(db, company.id, new Date())} />
 
       {priceAge !== null && (
         <section className="flex flex-col gap-2">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { saveCompanyDetails, saveCompanyOffer, saveCompanyOutreach, withdrawFromPublic } from "@/app/admin/actions";
+import { BookingPilot } from "@/components/booking-setup/BookingPilot";
 import { DetailsFields, OfferFields, OutreachFields, WithdrawFields } from "@/components/admin/CompanyFields";
 import { AdminForm } from "@/components/admin/form";
 import { AdminPhotos } from "@/components/photos/AdminPhotos";
@@ -68,6 +69,8 @@ async function Company({ params }: { params: Params }) {
       </section>
 
       <AdminPhotos companyId={company.id} />
+
+      <BookingPilot companyId={company.id} />
 
       {company.status !== "removed" && (
         <section className="flex flex-col gap-3 rounded border border-red-600/40 p-4">

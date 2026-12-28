@@ -4,9 +4,26 @@ import { HINT, INPUT } from "@/components/admin/styles";
 import type { ListedFeed } from "@/lib/calendar/feeds";
 import { MAX_LABEL } from "@/lib/calendar/forms";
 import { PRODUCT_TYPES } from "@/lib/db/validation";
+import { message } from "@/lib/directory/format";
 import { t } from "@/lib/i18n";
 
-export function FeedFields({ feed }: { feed?: ListedFeed }) {
+export interface UnitChoice {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+export function FeedFields({
+  feed,
+  units = [],
+  unitId = feed?.unitId ?? "",
+}: {
+  feed?: ListedFeed;
+  /** Also inactive ones, so that saving keeps a calendar where it is. */
+  units?: readonly UnitChoice[];
+  /** Preselected. */
+  unitId?: string;
+}) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field name="label" label={t("calendar.field.label")}>
@@ -22,6 +39,18 @@ export function FeedFields({ feed }: { feed?: ListedFeed }) {
           ))}
         </select>
       </Field>
+      {units.length > 0 && (
+        <Field name="unitId" label={t("setup.feed.unit")} className="sm:col-span-2">
+          <select name="unitId" className={INPUT} defaultValue={unitId}>
+            <option value="">{t("setup.feed.none")}</option>
+            {units.map((unit) => (
+              <option key={unit.id} value={unit.id}>
+                {unit.active ? unit.name : message("setup.feed.inactive", { name: unit.name })}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field name="url" label={t(feed ? "calendar.field.newUrl" : "calendar.field.url")} className="sm:col-span-2">
         <input name="url" type="text" inputMode="url" autoComplete="off" spellCheck={false} className={INPUT} />
       </Field>

@@ -13,6 +13,8 @@ const MAX_URL = 2000;
 export interface FeedSettings {
   label: string;
   productType: ProductType | null;
+  /** The unit the calendar is for; `null` while the company has none or has not said. */
+  unitId: string | null;
   allDayOnly: boolean;
   includeKeywords: string[];
   excludeKeywords: string[];
@@ -52,6 +54,6 @@ export function parseFeedForm(form: FormData, { needsUrl }: { needsUrl: boolean 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    value: { url, label, productType, allDayOnly: form.has("allDayOnly"), includeKeywords, excludeKeywords },
+    value: { url, label, productType, unitId: text("unitId") || null, allDayOnly: form.has("allDayOnly"), includeKeywords, excludeKeywords },
   };
 }

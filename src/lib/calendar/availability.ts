@@ -1,6 +1,7 @@
 /**
- * Free, booked or unknown, from the busy times of a company's feeds. One feed is one unit. Never
- * answers free when the data can't support it. All days are Europe/Tallinn days.
+ * Free, booked or unknown, from a company's calendars and, for one with units, from what the portal
+ * knows of them. Without units one feed is one unit. Never answers free when the data can't support
+ * it. All days are Europe/Tallinn days.
  */
 import { addDays, toInstant, type LocalDate as ZoneDate } from "@/lib/availability";
 import type { ProductType } from "@/lib/db/validation";
@@ -69,8 +70,53 @@ export function companyAvailability(
   const states = feeds
     .filter((feed) => !type || feed.productType === null || feed.productType === type)
     .map((feed) => feedAvailability(feed, range, now));
+  return ofUnits(states);
+}
+
+/** A company from its units' answers. */
+function ofUnits(states: readonly Availability[]): Availability {
   if (states.includes("free")) return "free";
   return states.length > 0 && states.every((state) => state === "booked") ? "booked" : "unknown";
+}
+
+export interface UnitState {
+  productType: ProductType;
+  /** The calendars assigned to the unit. */
+  feeds: readonly FeedState[];
+  /** What the portal itself knows to occupy it: blocks, bookings and holds. */
+  taken: readonly Busy[];
+}
+
+/**
+ * One unit. Without a calendar the portal knows about it only while the company takes bookings here;
+ * with one, the calendar has to be trusted whatever the portal itself knows.
+ */
+export function unitAvailability(unit: UnitState, range: DateRange, now: Date, bookingOn: boolean): Availability {
+  if (unit.feeds.length === 0) {
+    if (!bookingOn) return "unknown";
+    const { start, end } = rangeInterval(range);
+    return unit.taken.some((busy) => busy.start < end && busy.end > start) ? "booked" : "free";
+  }
+  const states = unit.feeds.map((feed) => feedAvailability({ ...feed, busy: [...feed.busy, ...unit.taken] }, range, now));
+  if (states.includes("booked")) return "booked";
+  return states.includes("unknown") ? "unknown" : "free";
+}
+
+/** What is known of one company. */
+export interface CompanyState {
+  feeds: readonly FeedState[];
+  /** Its active units. Without any, each feed counts as one. */
+  units: readonly UnitState[];
+  bookingOn: boolean;
+}
+
+export function stateAvailability(state: CompanyState, range: DateRange, now: Date, type?: ProductType): Availability {
+  if (state.units.length === 0) return companyAvailability(state.feeds, range, now, type);
+  return ofUnits(
+    state.units
+      .filter((unit) => !type || unit.productType === type)
+      .map((unit) => unitAvailability(unit, range, now, state.bookingOn)),
+  );
 }
 
 /** The ranking factor: at least one feed can answer for today, whether free or booked. */
