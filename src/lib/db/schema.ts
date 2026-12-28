@@ -377,9 +377,80 @@ export const companyAudit = sqliteTable(
   (t) => [index("company_audit_company_idx").on(t.companyId, t.createdAt)],
 );
 
+/** A physical tub or sauna of a product, which one booking at a time can take. */
+export const unit = sqliteTable(
+  "unit",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => product.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+  },
+  (t) => [index("unit_product_idx").on(t.productId)],
+);
+
 /**
- * A calendar a claimed company linked: one feed is one unit (tub). The link is a secret, so it is
- * stored encrypted (`src/lib/calendar/crypto.ts`); only its host is ever shown again.
+ * Time the company itself closed a unit, half-open, in UTC epoch ms. The note may name a person: it is
+ * never public and goes with the block, which is purged 12 months after its end.
+ */
+export const block = sqliteTable(
+  "block",
+  {
+    id: id(),
+    unitId: text("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    start: integer("block_start_ms").notNull(),
+    end: integer("block_end_ms").notNull(),
+    note: text("note"),
+  },
+  (t) => [
+    index("block_unit_start_idx").on(t.unitId, t.start),
+    index("block_end_idx").on(t.end),
+    check("block_order_check", sql`${col(t.end)} > ${col(t.start)}`),
+  ],
+);
+
+/** How a company takes bookings. See `src/lib/booking-setup/`. */
+export const bookingSettings = sqliteTable("booking_settings", {
+  companyId: companyId().primaryKey(),
+  /** Set by the admin: the company is in the pilot. */
+  allowed: integer("allowed", { mode: "boolean" }).notNull().default(false),
+  /** Set by the company. Booking is on only while nothing is missing as well (`bookingReady`). */
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+  /** `HH:mm` in Europe/Tallinn: the delivery window on the first day and the pick-up time on the end date. */
+  deliveryFrom: text("delivery_from"),
+  deliveryTo: text("delivery_to"),
+  pickupBy: text("pickup_by"),
+  rentalTerms: text("rental_terms"),
+  cancellationPolicy: text("cancellation_policy"),
+  updatedAt: text("updated_at").notNull(),
+});
+
+/** Time a product needs free before and after a rental, in elapsed hours. No row means none. */
+export const productBuffer = sqliteTable(
+  "product_buffer",
+  {
+    productId: text("product_id")
+      .primaryKey()
+      .references(() => product.id, { onDelete: "cascade" }),
+    beforeHours: integer("before_hours").notNull().default(0),
+    afterHours: integer("after_hours").notNull().default(0),
+  },
+  (t) => [
+    check(
+      "product_buffer_hours_check",
+      sql`${col(t.beforeHours)} between 0 and 72 and ${col(t.afterHours)} between 0 and 72`,
+    ),
+  ],
+);
+
+/**
+ * A calendar a claimed company linked: one feed is one unit (tub), and a company with units says which.
+ * The link is a secret, so it is stored encrypted (`src/lib/calendar/crypto.ts`); only its host is ever shown again.
  */
 export const calendarFeed = sqliteTable(
   "calendar_feed",
@@ -390,6 +461,7 @@ export const calendarFeed = sqliteTable(
     urlHost: text("url_host").notNull(),
     label: text("label").notNull(),
     productType: text("product_type", { enum: PRODUCT_TYPES }),
+    unitId: text("unit_id").references(() => unit.id, { onDelete: "set null" }),
     allDayOnly: integer("all_day_only", { mode: "boolean" }).notNull().default(false),
     includeKeywords: text("include_keywords", { mode: "json" }).$type<string[]>().notNull().default([]),
     excludeKeywords: text("exclude_keywords", { mode: "json" }).$type<string[]>().notNull().default([]),

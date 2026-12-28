@@ -71,6 +71,13 @@
       "when": 1798310522342,
       "tag": "0009_daily_metric",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798448808155,
+      "tag": "0010_booking_setup",
+      "breakpoints": true
     }
   ]
 }

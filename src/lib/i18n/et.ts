@@ -787,6 +787,12 @@ export const et = {
   "summary.week.claims": "Uusi ülevõtmistaotlusi: {count}",
   "summary.week.pricesDue": "Ülevaatamist ootavaid hindu: {count}",
   "summary.week.pricesHidden": "Aegumise tõttu peidetud hindu: {count}",
+  "setup.links.heading": "Broneerimine",
+  "setup.links.broneerimine": "Broneerimise seaded",
+  "setup.links.kalender": "Blokeeritud päevad",
+  "setup.links.broneeringud": "Broneeringud",
+  "setup.links.jaga": "Broneerimislink ja vidin",
+  "setup.links.eksport": "Kalendri eksport",
 } as const;
 
 export type MessageKey = keyof typeof et;
