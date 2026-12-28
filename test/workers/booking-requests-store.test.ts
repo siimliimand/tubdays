@@ -128,7 +128,8 @@ describe("changeStatus", () => {
         }
       }
     }
-  });
+    // Hundreds of round trips: over the default 5 s when the whole suite runs.
+  }, 30_000);
 
   it("does not confirm over another booking of the unit", async () => {
     await entry("held", { status: "request", unitId: "u1", expiresAt: NOW + HOUR });
