@@ -1,6 +1,7 @@
 import { cleanupAccounts } from "../src/lib/account/cleanup";
 import { keepBookings } from "../src/lib/booking/job";
 import { purgeOldBlocks } from "../src/lib/booking-setup/purge";
+import { flagConflicts } from "../src/lib/calendar-export/job";
 import { syncFeeds } from "../src/lib/calendar/sync";
 import { runBackup } from "../src/lib/backup/job";
 import { createDb } from "../src/lib/db/client";
@@ -41,7 +42,11 @@ export const DAILY_JOBS: DailyJob[] = [
 export const FREQUENT_CRON = "*/15 * * * *";
 
 /** Run by {@link FREQUENT_CRON}. */
-export const FREQUENT_JOBS: DailyJob[] = [{ name: "calendar-sync", run: (context) => syncFeeds(context) }];
+export const FREQUENT_JOBS: DailyJob[] = [
+  { name: "calendar-sync", run: (context) => syncFeeds(context) },
+  // After the sync, so that it sees the busy times just read.
+  { name: "booking-conflicts", run: flagConflicts },
+];
 
 /** What the summary expects to have run: every job but itself. */
 const cronJobNames = () => ({

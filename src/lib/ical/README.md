@@ -21,6 +21,7 @@ const parsed = parseBusyIntervals(feed.text, {
 - Floating times and all-day dates are Europe/Tallinn. A `TZID` uses the feed's `VTIMEZONE`, then `Intl`, then
   Tallinn with an `UNKNOWN_TIMEZONE` warning.
 - Cancelled and "free" (transparent) events are ignored, as are timed events with no length.
+- Events with a UID ending in `@tubdays.com` are ignored: the portal exported them.
 - A moved or cancelled instance of a series replaces the original occurrence.
 - **Warnings mean some busy time may be missing.** Show them to the company; do not present such a feed as complete.
 - Titles are used for the keyword filters only. Titles, descriptions, locations and attendees are never returned or

@@ -7,6 +7,7 @@ import { Completeness, StatsTable } from "@/components/account/overview";
 import { AdminForm, FieldError } from "@/components/admin/form";
 import { BookingLinks } from "@/components/booking-setup/BookingLinks";
 import { NewTerms } from "@/components/booking/NewTerms";
+import { BookingClashes } from "@/components/calendar-export/BookingClashes";
 import { CalendarLink } from "@/components/calendar/CalendarLink";
 import { RatesLink } from "@/components/estimate/RatesLink";
 import { BUTTON, HEADING, HINT, INPUT, SUBHEADING } from "@/components/admin/styles";
@@ -20,6 +21,7 @@ import { missingParts, oldestPriceAge } from "@/lib/account/completeness";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
 import { bookingReady } from "@/lib/booking-setup/ready";
+import { openClashes } from "@/lib/calendar-export/clashes";
 import { readRates } from "@/lib/estimate/rates";
 import { companyStats } from "@/lib/account/stats";
 import { hasPhoto } from "@/lib/photos/has";
@@ -143,6 +145,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   return (
     <>
       {header}
+      <BookingClashes slug={company.slug} clashes={await openClashes(db, company.id, new Date())} />
       <Completeness missing={missingParts(detail, today, await hasPhoto(db, company.id), rateDates)} />
       <StatsTable stats={await companyStats(db, company.id)} />
       {/* Reads the logged-in user itself. */}

@@ -362,3 +362,19 @@ describe("privacy and robustness", () => {
     expect(parseBusyIntervals(text, YEAR)).toEqual({ ok: false, code: "NOT_ICAL" });
   });
 });
+
+describe("the portal's own events", () => {
+  const withUid = (uid: string) =>
+    ["BEGIN:VEVENT", `UID:${uid}`, "DTSTART:20270612T090000Z", "DTEND:20270613T090000Z", "END:VEVENT"].join("\r\n");
+
+  it("adds no busy time for an exported booking", () => {
+    const text = calendar(withUid("booking-1@tubdays.com"), withUid("block-2@TUBDAYS.COM"), withUid("own@example.invalid"));
+    expect(parse(text).intervals.map((i) => i.uid)).toEqual(["own@example.invalid"]);
+    expect(parse(text).warnings).toEqual([]);
+  });
+
+  it("keeps a UID that only looks similar", () => {
+    const text = calendar(withUid("a@not-tubdays.com"), withUid("tubdays.com@example.invalid"));
+    expect(parse(text).intervals).toHaveLength(2);
+  });
+});

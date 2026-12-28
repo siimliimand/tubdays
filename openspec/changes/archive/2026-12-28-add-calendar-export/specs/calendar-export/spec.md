@@ -1,0 +1,44 @@
+## ADDED Requirements
+
+### Requirement: Secret export links
+A linked user SHALL be able to create and revoke iCal links for the company or one unit. The system MUST NOT store the
+token in readable form or put customer data in the file.
+
+#### Scenario: Subscribe
+- **WHEN** a calendar app fetches the link
+- **THEN** it gets the company's bookings and blocks, without names, phones or addresses
+
+#### Scenario: Revoked
+- **WHEN** the link is revoked or replaced
+- **THEN** the old one answers 404
+
+#### Scenario: Summer time
+- **WHEN** a booking spans 2027-10-31
+- **THEN** its times show the correct Tallinn hours
+
+#### Scenario: Cancelled booking
+- **WHEN** a booking is cancelled
+- **THEN** the next fetch no longer has it
+
+### Requirement: No echo
+The import SHALL ignore events exported by the portal.
+
+#### Scenario: Re-imported
+- **WHEN** a linked calendar contains an exported booking
+- **THEN** it adds no busy time and raises no conflict
+
+### Requirement: Conflicts
+The system SHALL flag a confirmed future booking that overlaps busy time in its unit's calendar, email the company once
+and change neither.
+
+#### Scenario: Clash
+- **WHEN** a sync brings an event over a confirmed booking
+- **THEN** the dashboard shows the clash and one email is sent
+
+#### Scenario: Touching
+- **WHEN** the event ends exactly when the rental starts
+- **THEN** there is no clash
+
+#### Scenario: Dismissed
+- **WHEN** the company says it is the same booking
+- **THEN** it is not flagged or emailed again

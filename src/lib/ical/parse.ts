@@ -7,6 +7,7 @@ import { asInstant } from "../availability";
 import { newBudget, occurrences, readRule, StepLimitError, type Rule } from "./recurrence";
 import { splitCalendar } from "./split";
 import type { BusyInterval, FeedOptions, ParseResult, Warning, WarningCode } from "./types";
+import { isPortalUid } from "./uid";
 import { createToUtc, readTime, type FeedTime, type ToUtc } from "./zones";
 
 export const MAX_OCCURRENCES = 5000;
@@ -75,6 +76,7 @@ function readEvent(lines: string[], index: number): FeedEvent {
     partlySupported:
       first("rdate") !== null || recurrenceId?.getParameter("range") !== undefined,
     ignored:
+      isPortalUid(textOf("uid")) ||
       textOf("status").toUpperCase() === "CANCELLED" ||
       textOf("transp").toUpperCase() === "TRANSPARENT",
     summary: textOf("summary"),
