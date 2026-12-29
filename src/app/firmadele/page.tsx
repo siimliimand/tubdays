@@ -32,11 +32,21 @@ export default function ForCompaniesPage() {
         firma kinnitatud andmed ja andmete täielikkus. <Link href={PATHS.ranking}>Täpsed reeglid</Link>.
       </p>
       <h2>Ülevõtmine, parandamine ja eemaldamine</h2>
-      <p>Kirjutage meile oma ettevõtte e-posti aadressilt ja lisage firma nimi.</p>
+      <p>
+        <strong>Lehe ülevõtmine:</strong> avage portaalis oma ettevõtte leht ja valige „{message("account.link.claim")}“.
+        Kui leht on juba üle võetud, logige sisse.
+      </p>
+      <p>
+        <Link
+          href="/sisene"
+          prefetch={false}
+          className="inline-block rounded-lg border border-current px-4 py-2 font-semibold !no-underline"
+        >
+          {message("account.link.manage")}
+        </Link>
+      </p>
+      <p>Muuks kirjutage meile oma ettevõtte e-posti aadressilt ja lisage firma nimi.</p>
       <ul>
-        <li>
-          <strong>Lehe ülevõtmine:</strong> kinnitame, et leht kuulub teile, ja märgime andmed firma esitatuks.
-        </li>
         <li>
           <strong>Parandamine:</strong> kirjeldage, mis on valesti või puudu.
         </li>

@@ -19,4 +19,4 @@
 
 - [x] 4.1 `npm test`, typecheck, lint and build pass
 - [ ] 4.2 Read every page on staging on a phone
-- [ ] 4.3 (needs add-company-claim-and-dashboard merged) Point the claim button on `/firmadele` at `/sisene`
+- [x] 4.3 (needs add-company-claim-and-dashboard merged) Point the claim button on `/firmadele` at `/sisene`
