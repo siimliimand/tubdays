@@ -32,11 +32,17 @@ The import SHALL ignore events exported by the portal.
 
 ### Requirement: Conflicts
 The system SHALL flag a confirmed future booking that overlaps busy time in its unit's calendar, email the company once
-and change neither.
+and change neither. The flag (dashboard and bookings page) and the email SHALL name the calendar and the time of the
+overlapping busy time and say how to resolve it.
 
 #### Scenario: Clash
 - **WHEN** a sync brings an event over a confirmed booking
 - **THEN** the dashboard shows the clash and one email is sent
+
+#### Scenario: Explained
+- **WHEN** a clash is shown
+- **THEN** the company sees the booking, the calendar's name and event time, and what to do if it is the same booking,
+  a wrong calendar entry or a double booking
 
 #### Scenario: Touching
 - **WHEN** the event ends exactly when the rental starts

@@ -1,6 +1,6 @@
 /** The clashes between confirmed bookings and the companies' own calendars, and what was done about them. */
 import { and, asc, eq, gt, inArray, isNotNull, isNull, type SQL } from "drizzle-orm";
-import { asInstant } from "@/lib/availability";
+import { asInstant, overlaps } from "@/lib/availability";
 import type { Db } from "@/lib/db/client";
 import { booking, bookingConflict, busyInterval, calendarFeed, company, unit } from "@/lib/db/schema";
 import { conflictingBookings } from "./conflicts";
@@ -15,7 +15,7 @@ const occupied = <T extends { unitId: string | null; start: number; end: number 
 
 /**
  * Confirmed bookings of claimed companies that overlap their unit's calendar right now, earliest
- * first. `where` narrows them down to one company.
+ * first, each with the calendar events it overlaps. `where` narrows them down to one company.
  */
 export async function currentClashes(db: Db, now: Date, where?: SQL) {
   const open = and(
@@ -45,7 +45,12 @@ export async function currentClashes(db: Db, now: Date, where?: SQL) {
       .where(open)
       .orderBy(asc(booking.startsAt), asc(booking.id)),
     db
-      .select({ unitId: calendarFeed.unitId, start: busyInterval.start, end: busyInterval.end })
+      .select({
+        unitId: calendarFeed.unitId,
+        calendar: calendarFeed.label,
+        start: busyInterval.start,
+        end: busyInterval.end,
+      })
       .from(busyInterval)
       .innerJoin(calendarFeed, eq(calendarFeed.id, busyInterval.feedId))
       .where(
@@ -53,10 +58,18 @@ export async function currentClashes(db: Db, now: Date, where?: SQL) {
           calendarFeed.unitId,
           db.select({ id: booking.unitId }).from(booking).innerJoin(company, eq(company.id, booking.companyId)).where(open),
         ),
-      ),
+      )
+      .orderBy(asc(busyInterval.start)),
   ]);
   const clashing = new Set(conflictingBookings(rentals.map(occupied), busy.map(occupied), now.getTime()));
-  return rentals.filter((rental) => clashing.has(rental.bookingId));
+  return rentals
+    .filter((rental) => clashing.has(rental.bookingId))
+    .map((rental) => ({
+      ...rental,
+      events: busy
+        .filter((item) => item.unitId === rental.unitId && overlaps(occupied(rental), occupied(item)))
+        .map(({ calendar, start, end }) => ({ calendar, start, end })),
+    }));
 }
 
 export type Clash = Awaited<ReturnType<typeof currentClashes>>[number];

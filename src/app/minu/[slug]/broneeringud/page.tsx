@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminForm, Field } from "@/components/admin/form";
+import { BookingClashes } from "@/components/calendar-export/BookingClashes";
 import { BUTTON, HEADING, HINT, INPUT, SUBHEADING } from "@/components/admin/styles";
 import { accountDb } from "@/lib/account/db";
 import { requireCompany } from "@/lib/account/session";
 import { MAX_ADDRESS, MAX_NAME, MAX_NOTES, MAX_PHONE, MAX_REASON } from "@/lib/booking/form";
 import { companyBookings, companyUnits, type ListedBooking } from "@/lib/booking/manage";
+import { openClashes } from "@/lib/calendar-export/clashes";
 import { localTime } from "@/lib/booking/notify";
 import { effectiveStatus } from "@/lib/booking/status";
 import { formatDate, formatEuro, message } from "@/lib/directory/format";
@@ -68,6 +70,7 @@ export default async function BookingsPage({ params, searchParams }: Props) {
           {t(`booking.dashboard.${outcome}`)}
         </p>
       )}
+      <BookingClashes slug={access.slug} clashes={await openClashes(db, access.id, now)} onBookingsPage />
 
       <Section title={t("booking.dashboard.requests")} empty={!requests.length}>
         {requests.map((row) => (

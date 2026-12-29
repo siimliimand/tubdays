@@ -345,7 +345,10 @@ describe("conflicts", () => {
     expect(mocks.mail[0].text).toContain("https://tubdays.com/minu/acme");
     expect(mocks.mail[0].text).not.toContain("Kati");
     expect([await db.select().from(booking), await db.select().from(busyInterval)]).toEqual(before);
-    expect(await dashboard()).toContain(HEADING);
+    expect(mocks.mail[0].text).toContain("„Suur tünn“: 12.06.2027 kell 15:00–18:00");
+    const html = await dashboard();
+    expect(html).toContain(HEADING);
+    expect(html).toContain("„Suur tünn“: 12.06.2027 kell 15:00–18:00");
   });
 
   it("ignores an event that only touches the rental", async () => {

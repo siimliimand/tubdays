@@ -53,5 +53,6 @@ export async function dismissBookingClash(_state: FormState, form: FormData): Pr
   const dismissed = await dismissClash(accountDb(), access.id, String(form.get("booking") ?? ""), new Date());
   if (!dismissed) return { errors: { form: t("export.error.missing") } };
   revalidatePath(`/minu/${encodeURIComponent(access.slug)}`);
+  revalidatePath(`/minu/${encodeURIComponent(access.slug)}/broneeringud`);
   return { saved: true };
 }
