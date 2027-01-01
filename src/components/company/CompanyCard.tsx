@@ -31,7 +31,7 @@ export function CompanyCard({ company, price, distanceKm, covered, availability,
   ].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+    <article className="flex flex-col gap-2 rounded-lg border border-line p-4">
       {company.photo && (
         // eslint-disable-next-line @next/next/no-img-element -- resized on upload
         <img
@@ -49,7 +49,7 @@ export function CompanyCard({ company, price, distanceKm, covered, availability,
       <DataBadge verified={company.verified} lastCheckedAt={company.lastCheckedAt} />
       {facts.length > 0 && <p className="text-sm">{facts.join(" · ")}</p>}
       {types.length > 0 && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-muted">
           {types.map((type) => message(`directory.product.${type}`)).join(", ")}
         </p>
       )}

@@ -77,7 +77,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ slug
   }
 
   const removal = (await openRemoval(db, company.id)) ? (
-    <p role="status" className="rounded border border-amber-500 p-3 text-sm">
+    <p role="status" className="rounded-lg border border-warn bg-warn-tint p-3 text-sm">
       {t("account.removal.pending")}
     </p>
   ) : (

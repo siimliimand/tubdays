@@ -51,7 +51,7 @@ describe("companyEmail", () => {
 describe("confirmationEmail", () => {
   it("carries only the company, dates, place and product", () => {
     const { subject, text } = confirmationEmail(inquiry, company);
-    expect(subject).toBe("Teie päring on saadetud: Test Tünnirent");
+    expect(subject).toBe("Sinu päring on saadetud: Test Tünnirent");
     for (const part of ["12.06.2027 – 13.06.2027", "Tartu, Riia 1", "Puuküttega tünn", company.companyUrl]) {
       expect(text).toContain(part);
     }

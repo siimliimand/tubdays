@@ -9,7 +9,7 @@ import { formatDate, message } from "@/lib/directory/format";
 import { t } from "@/lib/i18n";
 
 const GRID = "grid gap-3 sm:grid-cols-2";
-const BOX = "rounded border border-zinc-500/30 p-3";
+const BOX = "rounded-lg border border-line p-3";
 
 type Stored = Awaited<ReturnType<typeof readRates>>;
 

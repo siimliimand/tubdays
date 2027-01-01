@@ -7,12 +7,12 @@ import { t } from "@/lib/i18n";
 export function CardTotal({ estimate }: { estimate: CardEstimate }) {
   const { result, name, mode } = estimate;
   if (!result.ok) {
-    return <p className="text-sm text-zinc-600 dark:text-zinc-400">{reasonText(result.reason, result.requiredDays)}</p>;
+    return <p className="text-sm text-muted">{reasonText(result.reason, result.requiredDays)}</p>;
   }
   return (
     <div className="flex flex-col gap-1">
       <p className="font-semibold">{message("estimate.total", { price: formatEuro(result.quote.total) })}</p>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-muted">
         {message(`estimate.summary.${mode}`, { name, days: result.days })}
       </p>
       <details className="text-sm">
@@ -25,7 +25,7 @@ export function CardTotal({ estimate }: { estimate: CardEstimate }) {
             </li>
           ))}
         </ul>
-        {mode === "delivery" && <p className="text-xs text-zinc-500">{t("search.distanceNote")}</p>}
+        {mode === "delivery" && <p className="text-xs text-muted">{t("search.distanceNote")}</p>}
       </details>
     </div>
   );

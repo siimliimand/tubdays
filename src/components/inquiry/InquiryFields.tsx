@@ -1,5 +1,7 @@
 "use client";
 
+import { CONTROL } from "@/components/ui/Field";
+import { buttonClass } from "@/components/ui/Button";
 import Link from "next/link";
 import {
   startTransition,
@@ -24,9 +26,6 @@ import {
   type InquiryState,
 } from "@/lib/inquiry/types";
 import type { LocalDate } from "@/lib/pricing";
-
-const INPUT =
-  "w-full min-h-11 rounded-md border border-zinc-300 bg-background px-3 py-2 aria-invalid:border-red-600 dark:border-zinc-700";
 
 interface Props {
   slug: string;
@@ -69,7 +68,7 @@ export function InquiryFields({ slug, today, hasPhone, productTypes, turnstile }
         ref={focus}
         tabIndex={-1}
         role={state.result === "failed" ? "alert" : "status"}
-        className="rounded-lg border border-zinc-300 p-4 dark:border-zinc-700"
+        className="rounded-lg border border-line p-4"
       >
         {t(text)}
       </p>
@@ -110,7 +109,7 @@ export function InquiryFields({ slug, today, hasPhone, productTypes, turnstile }
           type="date"
           min={today}
           required
-          className={INPUT}
+          className={CONTROL}
           onChange={(event) => setDateFrom(event.target.value)}
           {...invalid("dateFrom")}
         />,
@@ -118,18 +117,18 @@ export function InquiryFields({ slug, today, hasPhone, productTypes, turnstile }
       {field(
         "dateTo",
         "inquiry.field.dateTo",
-        <input type="date" min={dateFrom || today} required className={INPUT} {...invalid("dateTo")} />,
+        <input type="date" min={dateFrom || today} required className={CONTROL} {...invalid("dateTo")} />,
       )}
       {field(
         "place",
         "inquiry.field.place",
-        <input type="text" maxLength={MAX_PLACE} required className={INPUT} {...invalid("place")} />,
+        <input type="text" maxLength={MAX_PLACE} required className={CONTROL} {...invalid("place")} />,
         "sm:col-span-2",
       )}
       {field(
         "productType",
         "inquiry.field.productType",
-        <select className={INPUT} defaultValue="" {...invalid("productType")}>
+        <select className={CONTROL} defaultValue="" {...invalid("productType")}>
           <option value="">{t("inquiry.field.anyProduct")}</option>
           {productTypes.map((type) => (
             <option key={type} value={type}>
@@ -141,29 +140,29 @@ export function InquiryFields({ slug, today, hasPhone, productTypes, turnstile }
       {field(
         "people",
         "inquiry.field.people",
-        <input type="number" inputMode="numeric" min={1} max={MAX_PEOPLE} className={INPUT} {...invalid("people")} />,
+        <input type="number" inputMode="numeric" min={1} max={MAX_PEOPLE} className={CONTROL} {...invalid("people")} />,
       )}
       {field(
         "message",
         "inquiry.field.message",
-        <textarea rows={4} maxLength={MAX_MESSAGE} className={INPUT} {...invalid("message")} />,
+        <textarea rows={4} maxLength={MAX_MESSAGE} className={CONTROL} {...invalid("message")} />,
         "sm:col-span-2",
       )}
       {field(
         "name",
         "inquiry.field.name",
-        <input type="text" autoComplete="name" maxLength={MAX_NAME} required className={INPUT} {...invalid("name")} />,
+        <input type="text" autoComplete="name" maxLength={MAX_NAME} required className={CONTROL} {...invalid("name")} />,
         "sm:col-span-2",
       )}
       {field(
         "email",
         "inquiry.field.email",
-        <input type="email" autoComplete="email" required className={INPUT} {...invalid("email")} />,
+        <input type="email" autoComplete="email" required className={CONTROL} {...invalid("email")} />,
       )}
       {field(
         "phone",
         "inquiry.field.phone",
-        <input type="tel" autoComplete="tel" maxLength={MAX_PHONE} className={INPUT} {...invalid("phone")} />,
+        <input type="tel" autoComplete="tel" maxLength={MAX_PHONE} className={CONTROL} {...invalid("phone")} />,
       )}
 
       <div className="flex flex-col gap-1 sm:col-span-2">
@@ -183,14 +182,14 @@ export function InquiryFields({ slug, today, hasPhone, productTypes, turnstile }
       </div>
 
       {!pending && (state.errors || state.error) && (
-        <p role="alert" className="text-sm text-red-600 sm:col-span-2">
+        <p role="alert" className="text-sm text-danger sm:col-span-2">
           {state.error ?? t("inquiry.error.fix")}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 justify-self-start rounded-md bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50"
+        className={buttonClass("primary", "justify-self-start")}
       >
         {t(pending ? "inquiry.sending" : "inquiry.submit")}
       </button>
@@ -201,7 +200,7 @@ export function InquiryFields({ slug, today, hasPhone, productTypes, turnstile }
 function FieldError({ name, message }: { name: InquiryField; message?: string }) {
   if (!message) return null;
   return (
-    <span id={`inquiry-${name}-error`} className="text-sm text-red-600">
+    <span id={`inquiry-${name}-error`} className="text-sm text-danger">
       {message}
     </span>
   );

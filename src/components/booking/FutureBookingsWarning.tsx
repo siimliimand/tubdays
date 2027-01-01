@@ -11,7 +11,7 @@ export async function FutureBookingsWarning({ companyId }: { companyId: string }
   const count = await futureBookingCount(createDb(getBinding("DB")), companyId, new Date());
   if (!count) return null;
   return (
-    <p role="alert" className="rounded border border-amber-500 p-3 text-sm">
+    <p role="alert" className="rounded-lg border border-warn bg-warn-tint p-3 text-sm">
       {message("booking.admin.futureBookings", { count })}
     </p>
   );

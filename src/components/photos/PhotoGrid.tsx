@@ -25,7 +25,7 @@ export function PhotoGrid({ name, ids }: { name: string; ids: string[] }) {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-muted">
         {message("photo.gallery.report")}{" "}
         <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
           {CONTACT_EMAIL}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BUTTON, HEADING, HINT, INPUT, ROW, TABLE } from "@/components/admin/styles";
+import { HEADING, HINT, INPUT, ROW, TABLE } from "@/components/admin/styles";
+import { buttonClass } from "@/components/ui/Button";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCompanies } from "@/lib/admin/queries";
 import { createDb } from "@/lib/db/client";
@@ -59,7 +60,7 @@ async function Companies({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </select>
         </label>
-        <button type="submit" className={BUTTON}>
+        <button type="submit" className={buttonClass("primary", "self-end")}>
           {t("admin.companies.filter")}
         </button>
       </form>

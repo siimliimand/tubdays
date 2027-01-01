@@ -2,6 +2,8 @@
 "use client";
 
 import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { CONTROL } from "@/components/ui/Field";
 
 export interface ActionState {
   /** A message about the submission as a whole. */
@@ -20,8 +22,6 @@ export interface FieldSpec {
   inputMode?: "numeric";
   maxLength?: number;
 }
-
-const INPUT = "w-full rounded border border-zinc-300 bg-background px-2 py-2 dark:border-zinc-700";
 
 export function ActionForm({
   action,
@@ -59,33 +59,29 @@ export function ActionForm({
               {type === "checkbox" ? (
                 <span>{label}</span>
               ) : type === "textarea" ? (
-                <textarea name={name} rows={3} className={INPUT} defaultValue={value} {...props} />
+                <textarea name={name} rows={3} className={CONTROL} defaultValue={value} {...props} />
               ) : (
-                <input type={type} name={name} className={INPUT} defaultValue={value} {...props} />
+                <input type={type} name={name} className={CONTROL} defaultValue={value} {...props} />
               )}
             </label>
-            {error && <span className="text-sm text-red-600">{error}</span>}
+            {error && <span className="text-sm text-danger">{error}</span>}
           </div>
         );
       })}
       {robotCheck && <div key={answered.round}>{robotCheck}</div>}
       {state.error && !pending && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}
       {state.notice && !pending && (
-        <p role="status" className="text-sm text-green-600">
+        <p role="status" className="text-sm text-free-ink">
           {state.notice}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending} className="self-start">
         {submit}
-      </button>
+      </Button>
     </form>
   );
 }

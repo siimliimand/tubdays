@@ -3,6 +3,7 @@
  * scanners open links: a button does. For `widget`, `link` and `manual` bookings it names and links no
  * one but the booking's own company.
  */
+import { buttonClass } from "@/components/ui/Button";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -31,7 +32,7 @@ interface Props {
   searchParams: Promise<{ tulemus?: string | string[] }>;
 }
 
-const BUTTON = "min-h-11 self-start rounded-md bg-foreground px-5 py-2 font-medium text-background";
+const BUTTON = buttonClass("primary", "self-start");
 
 export default async function BookingStatusPage({ params, searchParams }: Props) {
   await connection();
@@ -69,7 +70,7 @@ export default async function BookingStatusPage({ params, searchParams }: Props)
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">{message("booking.status.heading", { company: company.name })}</h1>
       {outcome && (
-        <p role="status" className="rounded-lg border border-zinc-300 p-4 dark:border-zinc-700">
+        <p role="status" className="rounded-lg border border-line p-4">
           {t(`booking.outcome.${outcome}`)}
         </p>
       )}
@@ -92,7 +93,7 @@ export default async function BookingStatusPage({ params, searchParams }: Props)
           .filter(([, value]) => value)
           .map(([label, value]) => (
             <div key={label} className="contents">
-              <dt className="text-zinc-600 dark:text-zinc-400">{t(label)}</dt>
+              <dt className="text-muted">{t(label)}</dt>
               <dd>{value}</dd>
             </div>
           ))}
@@ -124,7 +125,7 @@ export default async function BookingStatusPage({ params, searchParams }: Props)
           <p className="whitespace-pre-line">{cancellationPolicy}</p>
         </details>
       )}
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("booking.contract")}</p>
+      <p className="text-sm text-muted">{t("booking.contract")}</p>
 
       {canCancel && (
         // Two steps, so that one stray tap doesn't cancel.

@@ -151,7 +151,7 @@ export function OfferFields({ detail, today }: { detail: CompanyDetail; today: L
       {rows.map((product, i) => {
         const prefix = `product.${i}`;
         return (
-          <fieldset key={product?.id ?? prefix} className={`${GRID} rounded border border-zinc-500/30 p-3`}>
+          <fieldset key={product?.id ?? prefix} className={`${GRID} rounded-lg border border-line p-3`}>
             <legend className="px-1 text-sm font-medium">
               {product ? t("admin.offer.product") : t("admin.offer.newProduct")}
             </legend>
@@ -187,12 +187,12 @@ export function OfferFields({ detail, today }: { detail: CompanyDetail; today: L
       })}
       <p className={HINT}>{t("admin.offer.inactiveHint")}</p>
 
-      <fieldset className={`${GRID} rounded border border-zinc-500/30 p-3`}>
+      <fieldset className={`${GRID} rounded-lg border border-line p-3`}>
         <legend className="px-1 text-sm font-medium">{t("admin.offer.companyPrice")}</legend>
         <PriceFields prefix="company" price={priceOf(null)} source={source} today={today} />
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3 rounded border border-zinc-500/30 p-3">
+      <fieldset className="flex flex-col gap-3 rounded-lg border border-line p-3">
         <legend className="px-1 text-sm font-medium">{t("admin.offer.areas")}</legend>
         <Input name="radiusKm" label={t("admin.offer.radiusKm")} inputMode="decimal" defaultValue={radius ?? ""} />
         <span className="text-sm">{t("admin.offer.counties")}</span>
@@ -211,7 +211,7 @@ export function OfferFields({ detail, today }: { detail: CompanyDetail; today: L
         {areas.some((a) => a.type === "polygon") && <p className={HINT}>{t("admin.offer.polygon")}</p>}
       </fieldset>
 
-      <fieldset className={`${GRID} rounded border border-zinc-500/30 p-3`}>
+      <fieldset className={`${GRID} rounded-lg border border-line p-3`}>
         <legend className="px-1 text-sm font-medium">{t("admin.offer.delivery")}</legend>
         <Select name="delivery.type" label={t("admin.offer.deliveryType")} defaultValue={delivery?.type ?? ""}>
           <option value="">{t("admin.delivery.unknown")}</option>

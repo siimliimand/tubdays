@@ -84,7 +84,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
           <h2 className="text-lg font-semibold" role="status">
             {results.length} {t(results.length === 1 ? "search.results.one" : "search.results.many")}
           </h2>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-muted">
             {query.point && `${t("search.distanceNote")} `}
             <Link href={PATHS.ranking} className="underline underline-offset-4">
               {t("directory.nav.ranking")}

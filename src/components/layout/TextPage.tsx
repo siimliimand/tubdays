@@ -15,7 +15,7 @@ export function TextPage({ title, draft, above, children }: Props) {
       {above}
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {draft && (
-        <p role="note" className="rounded-lg border border-amber-500 p-3 text-sm">
+        <p role="note" className="rounded-lg border border-warn bg-warn-tint p-3 text-sm">
           {t("directory.draft")}
         </p>
       )}

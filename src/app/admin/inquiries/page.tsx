@@ -63,7 +63,7 @@ async function Inquiries() {
                     {formatDate(row.dateFrom)}
                     {row.dateTo !== row.dateFrom && ` – ${formatDate(row.dateTo)}`}
                   </td>
-                  <td className={row.status === "failed" || row.status === "pending" ? "text-red-600" : ""}>
+                  <td className={row.status === "failed" || row.status === "pending" ? "text-danger" : ""}>
                     {t(`inquiry.status.${row.status}`)}
                   </td>
                   <td>
@@ -87,7 +87,7 @@ async function Inquiries() {
                     ]
                       .filter(Boolean)
                       .join(", ")}
-                    {row.message && <p className="whitespace-pre-line text-zinc-500">{row.message}</p>}
+                    {row.message && <p className="whitespace-pre-line text-muted">{row.message}</p>}
                   </td>
                   <td>
                     {/* Two clicks, without JavaScript. */}
@@ -95,7 +95,7 @@ async function Inquiries() {
                       <summary className="cursor-pointer underline">{t("inquiry.admin.delete")}</summary>
                       <form action={removeInquiry}>
                         <input type="hidden" name="id" value={row.id} />
-                        <button type="submit" className="mt-1 whitespace-nowrap text-red-600 underline">
+                        <button type="submit" className="mt-1 whitespace-nowrap text-danger underline">
                           {t("inquiry.admin.confirmDelete")}
                         </button>
                       </form>

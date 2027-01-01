@@ -122,7 +122,7 @@ describe("InquiryFields", () => {
   it.each([
     ["sent", "status", "Päring on saadetud."],
     ["suppressed", "status", "testkeskkonnas kirju ei saadeta"],
-    ["failed", "alert", "Palun helistage ettevõttele"],
+    ["failed", "alert", "Palun helista ettevõttele"],
   ] as const)("replaces the form when the inquiry is %s", async (result, role, text) => {
     answer({ result });
     await submit();

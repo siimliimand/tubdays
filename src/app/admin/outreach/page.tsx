@@ -50,7 +50,7 @@ async function NextToContact({ searchParams }: { searchParams: SearchParams }) {
     <>
       <h1 className={HEADING}>{t("admin.outreach.next")}</h1>
       {sent && (
-        <p role="status" className="text-sm text-green-600">
+        <p role="status" className="text-sm text-free-ink">
           {message("outreach.admin.sent", { company: sent.name })}
         </p>
       )}

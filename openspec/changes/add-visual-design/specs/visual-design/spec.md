@@ -2,7 +2,8 @@
 
 ### Requirement: One look
 Every public, booking and dashboard page SHALL use the shared colours, font and components, and SHALL show the brand as
-"TubDays". Pages on a company's own channels SHALL keep the company first and TubDays only in the "powered by" line.
+"TubDays". Pages on a company's own channels SHALL keep the company first and TubDays only in
+the "powered by" line and where the contract names the intermediary.
 
 #### Scenario: Header
 - **WHEN** a public page is opened

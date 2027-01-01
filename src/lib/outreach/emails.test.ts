@@ -12,8 +12,8 @@ const ref = {
 describe("invitation", () => {
   it("carries the page, claim link, removal, sender and opt-out", () => {
     const { subject, text } = invitationEmail(ref, `  ${defaultPersonal(ref.companyName)} \n`);
-    expect(subject).toBe("Teie ettevõte on portaalis tubdays.com: Acme Tünnid");
-    for (const part of [ref.pageUrl, ref.claimUrl, ref.optOutUrl, "eemaldada", "Saatja: tubdays.com", ref.contact]) {
+    expect(subject).toBe("Teie ettevõte on portaalis TubDays: Acme Tünnid");
+    for (const part of [ref.pageUrl, ref.claimUrl, ref.optOutUrl, "eemaldada", "Saatja: TubDays (tubdays.com)", ref.contact]) {
       expect(text).toContain(part);
     }
   });

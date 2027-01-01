@@ -12,11 +12,11 @@ export interface Day {
 
 /** Not colour alone: a booked day is struck through, an unknown one dashed. */
 const CELL: Record<Availability, string> = {
-  free: "border-green-600 bg-green-600/15",
-  booked: "border-red-600 bg-red-600/15 line-through",
-  unknown: "border-dashed border-zinc-400 text-zinc-500",
+  free: "border-free-ink bg-free",
+  booked: "border-danger bg-taken line-through",
+  unknown: "border-dashed border-control text-muted",
 };
-const BOX = "rounded border px-1 py-1 text-center text-sm tabular-nums";
+const BOX = "rounded-lg border px-1 py-1 text-center text-sm tabular-nums";
 
 export function AvailabilityWeeks({ days }: { days: Day[] }) {
   const monday = addDays(days[0].date, -((dayOfWeek(days[0].date) + 6) % 7));
@@ -25,7 +25,7 @@ export function AvailabilityWeeks({ days }: { days: Day[] }) {
     <>
       <ul className="grid max-w-md grid-cols-7 gap-1">
         {eachDay(monday, addDays(monday, 7)).map((date) => (
-          <li key={date} aria-hidden="true" className="text-center text-xs text-zinc-500">
+          <li key={date} aria-hidden="true" className="text-center text-xs text-muted">
             {t(`calendar.weekday.${dayOfWeek(date)}`)}
           </li>
         ))}

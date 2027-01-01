@@ -28,11 +28,11 @@ async function AdminOverview() {
       </p>
       <section className="max-w-md">
         <h2 className={`mb-2 ${SUBHEADING}`}>{t("admin.services")}</h2>
-        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <ul className="divide-y divide-line">
           {Object.entries(report.checks).map(([name, result]) => (
             <li key={name} className="flex justify-between py-2">
               <span>{name}</span>
-              <span className={result === "ok" ? "text-green-600" : "text-red-600"}>{result}</span>
+              <span className={result === "ok" ? "text-free-ink" : "text-danger"}>{result}</span>
             </li>
           ))}
         </ul>

@@ -46,7 +46,7 @@ export default async function PlacePage(props: Props) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
       <JsonLd data={townPageJsonLd(place, serving.map((r) => r.company), [], SITE.baseUrl)} />
-      <nav aria-label="breadcrumb" className="text-sm text-zinc-500">
+      <nav aria-label="breadcrumb" className="text-sm text-muted">
         <Link href={PATHS.home} className="underline">
           {message("directory.nav.home")}
         </Link>{" "}

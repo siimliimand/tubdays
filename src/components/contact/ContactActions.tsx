@@ -1,13 +1,13 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/Button";
 import { useCallback, useState } from "react";
 import { t } from "@/lib/i18n";
 import { goPath, TARGETS } from "@/lib/referral/destination";
 import { cleanFrom } from "@/lib/referral/from";
 import type { ContactActionsProps, TrackViewProps } from "./types";
 
-const ACTION =
-  "inline-flex min-h-11 items-center rounded-md border border-zinc-300 px-4 py-2 font-medium hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-900";
+const ACTION = buttonClass("secondary");
 
 export function ContactActions({ slug, from, contacts, newTab }: ContactActionsProps) {
   if (!Object.values(contacts).some(Boolean)) return null;
@@ -69,7 +69,7 @@ function PhoneReveal({ slug, from }: TrackViewProps) {
         {t(phone.state === "loading" ? "contact.phoneLoading" : "contact.showPhone")}
       </button>
       {phone.state === "failed" && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p role="alert" className="mt-1 text-sm text-danger">
           {t("contact.phoneFailed")}
         </p>
       )}

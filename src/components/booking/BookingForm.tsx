@@ -1,5 +1,8 @@
 "use client";
 
+import { PriceLines } from "@/components/ui/PriceLines";
+import { CONTROL } from "@/components/ui/Field";
+import { buttonClass } from "@/components/ui/Button";
 import {
   startTransition,
   useActionState,
@@ -23,9 +26,6 @@ import { formatEuro, message } from "@/lib/directory/format";
 import { t, type MessageKey } from "@/lib/i18n";
 import type { Extra, LocalDate } from "@/lib/pricing/types";
 import { AddressInput } from "./AddressInput";
-
-const INPUT =
-  "w-full min-h-11 rounded-md border border-zinc-300 bg-background px-3 py-2 aria-invalid:border-red-600 dark:border-zinc-700";
 
 /** How long a change of the selection waits before its price is asked. */
 const PRICE_PAUSE_MS = 300;
@@ -118,7 +118,7 @@ export function BookingForm(props: BookingFormProps) {
 
   if (state.result) {
     return (
-      <p role="status" className="rounded-lg border border-zinc-300 p-4 dark:border-zinc-700">
+      <p role="status" className="rounded-lg border border-line p-4">
         {t(state.result === "sent" ? "booking.sent" : "booking.suppressed")}
       </p>
     );
@@ -153,7 +153,7 @@ export function BookingForm(props: BookingFormProps) {
         "productId",
         "booking.field.product",
         <select
-          className={INPUT}
+          className={CONTROL}
           value={selection.productId}
           onChange={(event) => set({ productId: event.target.value })}
           {...invalid("productId")}
@@ -174,7 +174,7 @@ export function BookingForm(props: BookingFormProps) {
           type="date"
           min={props.today}
           required
-          className={INPUT}
+          className={CONTROL}
           value={selection.startDate}
           onChange={(event) => set({ startDate: event.target.value })}
           {...invalid("startDate")}
@@ -187,7 +187,7 @@ export function BookingForm(props: BookingFormProps) {
           type="date"
           min={selection.startDate || props.today}
           required
-          className={INPUT}
+          className={CONTROL}
           value={selection.endDate}
           onChange={(event) => set({ endDate: event.target.value })}
           {...invalid("endDate")}
@@ -215,13 +215,13 @@ export function BookingForm(props: BookingFormProps) {
       </fieldset>
       {selection.fulfilment === "delivery" && (
         <div className="flex flex-col gap-1 sm:col-span-2">
-          <AddressInput className={INPUT} invalid={Boolean(errors.address)} onChoose={set} />
+          <AddressInput className={CONTROL} invalid={Boolean(errors.address)} onChoose={set} />
           <input type="hidden" name="address" value={selection.address} />
           <input type="hidden" name="addressQuery" value={selection.addressQuery} />
           <FieldError message={errors.address} />
         </div>
       )}
-      <p className="text-sm text-zinc-600 sm:col-span-2 dark:text-zinc-400">
+      <p className="text-sm text-muted sm:col-span-2">
         {message(selection.fulfilment === "delivery" ? "booking.times.delivery" : "booking.times.pickup", {
           from: terms.deliveryFrom,
           to: terms.deliveryTo,
@@ -250,7 +250,7 @@ export function BookingForm(props: BookingFormProps) {
                     inputMode="numeric"
                     min={0}
                     max={1000}
-                    className="min-h-11 w-20 rounded-md border border-zinc-300 bg-background px-3 py-2 dark:border-zinc-700"
+                    className="min-h-11 w-20 rounded-lg border border-control bg-white px-3 py-2"
                     value={chosen[extra.id] || ""}
                     onChange={(event) => choose(Math.min(1000, Math.max(0, Math.floor(Number(event.target.value)))))}
                   />
@@ -275,31 +275,18 @@ export function BookingForm(props: BookingFormProps) {
 
       <div aria-live="polite" className="sm:col-span-2">
         {!complete ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("booking.price.incomplete")}</p>
+          <p className="text-sm text-muted">{t("booking.price.incomplete")}</p>
         ) : !price ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("booking.price.loading")}</p>
+          <p className="text-sm text-muted">{t("booking.price.loading")}</p>
         ) : !price.ok ? (
-          <p className="text-sm text-red-600">{price.message}</p>
+          <p className="text-sm text-danger">{price.message}</p>
         ) : (
-          <table className="w-full text-sm">
-            <caption className="text-left font-medium">{t("booking.price.heading")}</caption>
-            <tbody>
-              {price.lines.map((line, i) => (
-                <tr key={i}>
-                  <th scope="row" className="py-1 text-left font-normal">
-                    {line.label}
-                  </th>
-                  <td className="py-1 text-right">{formatEuro(line.total)}</td>
-                </tr>
-              ))}
-              <tr className="border-t border-zinc-300 font-semibold dark:border-zinc-700">
-                <th scope="row" className="py-1 text-left">
-                  {t("booking.price.total")}
-                </th>
-                <td className="py-1 text-right">{formatEuro(price.total)}</td>
-              </tr>
-            </tbody>
-          </table>
+          <PriceLines
+            caption={t("booking.price.heading")}
+            lines={price.lines}
+            totalLabel={t("booking.price.total")}
+            total={price.total}
+          />
         )}
         {price?.ok && <input type="hidden" name="total" value={price.total} />}
       </div>
@@ -307,27 +294,27 @@ export function BookingForm(props: BookingFormProps) {
       {field(
         "name",
         "booking.field.name",
-        <input type="text" autoComplete="name" maxLength={MAX_NAME} required className={INPUT} {...invalid("name")} />,
+        <input type="text" autoComplete="name" maxLength={MAX_NAME} required className={CONTROL} {...invalid("name")} />,
         "sm:col-span-2",
       )}
       {field(
         "email",
         "booking.field.email",
-        <input type="email" autoComplete="email" required className={INPUT} {...invalid("email")} />,
+        <input type="email" autoComplete="email" required className={CONTROL} {...invalid("email")} />,
       )}
       {field(
         "phone",
         "booking.field.phone",
-        <input type="tel" autoComplete="tel" maxLength={MAX_PHONE} required className={INPUT} {...invalid("phone")} />,
+        <input type="tel" autoComplete="tel" maxLength={MAX_PHONE} required className={CONTROL} {...invalid("phone")} />,
       )}
       {field(
         "notes",
         "booking.field.notes",
-        <textarea rows={3} maxLength={MAX_NOTES} className={INPUT} {...invalid("notes")} />,
+        <textarea rows={3} maxLength={MAX_NOTES} className={CONTROL} {...invalid("notes")} />,
         "sm:col-span-2",
       )}
 
-      <div className="flex flex-col gap-3 rounded-lg border border-zinc-300 p-4 text-sm sm:col-span-2 dark:border-zinc-700">
+      <div className="flex flex-col gap-3 rounded-lg border border-line p-4 text-sm sm:col-span-2">
         <p>
           {t("booking.provider")}: {company.legalName ?? company.name}
           {company.registryCode && `, ${message("booking.registryCode", { code: company.registryCode })}`}
@@ -359,14 +346,14 @@ export function BookingForm(props: BookingFormProps) {
       </div>
 
       {!pending && (state.errors || state.error) && (
-        <p role="alert" className="text-sm text-red-600 sm:col-span-2">
+        <p role="alert" className="text-sm text-danger sm:col-span-2">
           {state.error ?? t("booking.error.fix")}
         </p>
       )}
       <button
         type="submit"
         disabled={pending || !price?.ok}
-        className="min-h-11 justify-self-start rounded-md bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50"
+        className={buttonClass("primary", "justify-self-start")}
       >
         {t(pending ? "booking.sending" : "booking.submit")}
       </button>
@@ -375,5 +362,5 @@ export function BookingForm(props: BookingFormProps) {
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <span className="text-sm text-red-600">{message}</span> : null;
+  return message ? <span className="text-sm text-danger">{message}</span> : null;
 }

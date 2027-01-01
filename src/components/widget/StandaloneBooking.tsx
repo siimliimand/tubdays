@@ -53,7 +53,7 @@ export async function StandaloneBooking({ slug, channel }: Props) {
       )}
       <TrackView slug={company.slug} from={path} />
 
-      <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-zinc-800">
+      <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-muted">
         <a href={PATHS.home} target={target} className="underline">
           {t("widget.poweredBy")}
         </a>

@@ -74,7 +74,7 @@ async function Company({ params }: { params: Params }) {
       <BookingPilot companyId={company.id} />
 
       {company.status !== "removed" && (
-        <section className="flex flex-col gap-3 rounded border border-red-600/40 p-4">
+        <section className="flex flex-col gap-3 rounded-lg border border-danger p-4">
           <h2 className={SUBHEADING}>{t("admin.withdraw.heading")}</h2>
           <p className={HINT}>{t("admin.withdraw.hint")}</p>
           <FutureBookingsWarning companyId={company.id} />

@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 
 export function NewTerms({ slug }: { slug: string }) {
   return (
-    <section id="terms" className="flex flex-col gap-2 rounded border border-amber-500 p-3 text-sm">
+    <section id="terms" className="flex flex-col gap-2 rounded-lg border border-warn bg-warn-tint p-3 text-sm">
       <h2 className={SUBHEADING}>{t("booking.terms.heading")}</h2>
       <p>{t("booking.terms.intro")}</p>
       <Link href="/firmade-tingimused" target="_blank" prefetch={false} className="underline">

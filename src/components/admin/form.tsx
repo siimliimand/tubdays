@@ -34,12 +34,12 @@ export function AdminForm({
       <form key={version} action={dispatch} onSubmit={submit} className="flex flex-col gap-4">
         {children}
         {state.errors && !pending && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {t("admin.fixErrors")} {state.errors.form}
           </p>
         )}
         {state.saved && !pending && (
-          <p role="status" className="text-sm text-green-600">
+          <p role="status" className="text-sm text-free-ink">
             {t("admin.saved")}
           </p>
         )}
@@ -55,7 +55,7 @@ export function AdminForm({
 
 export function FieldError({ name }: { name: string }) {
   const error = useContext(ErrorsContext)[name];
-  return error ? <span className="text-sm text-red-600">{error}</span> : null;
+  return error ? <span className="text-sm text-danger">{error}</span> : null;
 }
 
 /** A labelled input with the message for its field. */

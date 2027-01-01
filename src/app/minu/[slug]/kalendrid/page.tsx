@@ -65,7 +65,7 @@ export default async function CalendarsPage({ params }: { params: Promise<{ slug
       </section>
 
       {unassigned && (
-        <p role="status" className="rounded border border-amber-500 p-3 text-sm">
+        <p role="status" className="rounded-lg border border-warn bg-warn-tint p-3 text-sm">
           {t("setup.feed.unassigned")}
         </p>
       )}
@@ -125,11 +125,11 @@ function FeedStatus({ feed }: { feed: ListedFeed }) {
         {feed.urlHost} · {read ? message("calendar.status.read", { date: read }) : t("calendar.status.never")}
       </p>
       {feed.errorCode && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-danger">
           {errorText(feed.errorCode)}
         </p>
       )}
-      {feed.hasWarnings && <p className="text-amber-700 dark:text-amber-400">{t("calendar.status.warnings")}</p>}
+      {feed.hasWarnings && <p className="text-warn">{t("calendar.status.warnings")}</p>}
     </div>
   );
 }

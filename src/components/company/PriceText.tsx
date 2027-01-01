@@ -4,13 +4,13 @@ import type { PriceDisplay } from "@/lib/pricing";
 
 /** A public price with its source and date, or the request to ask. Never a calculated total. */
 export function PriceText({ price }: { price: PriceDisplay }) {
-  if (price.kind !== "from") return <p className="text-zinc-600 dark:text-zinc-400">{message("directory.price.ask")}</p>;
+  if (price.kind !== "from") return <p className="text-muted">{message("directory.price.ask")}</p>;
   const { amount, source, checkedAt } = price;
   return (
     <div>
       <p className="text-lg font-semibold">{message("directory.price.from", { price: formatEuro(amount) })}</p>
       {source && checkedAt && (
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-muted">
           {isCompanySupplied(source)
             ? message("account.price.supplied", { date: formatDate(checkedAt) })
             : message("directory.price.source", { source: hostname(source), date: formatDate(checkedAt) })}

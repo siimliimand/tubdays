@@ -11,7 +11,7 @@ function ClicksCell({ value }: { value: Clicks }) {
   return (
     <td className="tabular-nums">
       {value.clicks} / {value.shown} · {percent.toLocaleString("et-EE", { maximumFractionDigits: 1 })}%
-      {indicative && <span className="text-zinc-500"> ({t("metrics.indicative")})</span>}
+      {indicative && <span className="text-muted"> ({t("metrics.indicative")})</span>}
     </td>
   );
 }

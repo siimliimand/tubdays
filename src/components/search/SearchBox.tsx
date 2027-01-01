@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PLACES } from "@/data/places-ee";
@@ -21,8 +22,8 @@ export const TYPING_PAUSE_MS = 500;
 
 const TOWNS = PLACES.filter((place) => place.type === "town").sort((a, b) => a.name.localeCompare(b.name, "et"));
 
-const FIELD = "min-w-0 rounded-md border border-zinc-300 bg-background px-3 py-2 dark:border-zinc-700";
-const BUTTON = "rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60";
+const FIELD = "min-h-11 min-w-0 rounded-lg border border-control bg-white px-3 py-2";
+const BUTTON = buttonClass();
 
 /**
  * Chooses a location by address, town or device position and opens `/otsi` for it.
@@ -203,7 +204,7 @@ export function SearchBox({ initialPlace = "" }: { initialPlace?: string }) {
             aria-label={t("search.address.suggestions")}
             hidden={!open}
             // Above the map, whose controls use z-indexes up to 1000.
-            className="absolute inset-x-0 top-full z-[1100] mt-1 overflow-hidden rounded-md border border-zinc-300 bg-background shadow-lg dark:border-zinc-700"
+            className="absolute inset-x-0 top-full z-[1100] mt-1 overflow-hidden rounded-lg border border-control bg-white shadow-lg"
           >
             {suggestions.map((suggestion, index) => (
               <li
@@ -211,7 +212,7 @@ export function SearchBox({ initialPlace = "" }: { initialPlace?: string }) {
                 id={`${id}-option-${index}`}
                 role="option"
                 aria-selected={index === active}
-                className="cursor-pointer px-3 py-2 hover:bg-zinc-100 aria-selected:bg-zinc-200 dark:hover:bg-zinc-900 dark:aria-selected:bg-zinc-800"
+                className="cursor-pointer px-3 py-2 hover:bg-tint aria-selected:bg-tint"
                 // Keeps the focus in the input, so the list is still there when the click lands.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(suggestion)}
@@ -223,7 +224,7 @@ export function SearchBox({ initialPlace = "" }: { initialPlace?: string }) {
         </div>
       </form>
 
-      <p role="status" className="text-sm text-zinc-600 empty:hidden dark:text-zinc-400">
+      <p role="status" className="text-sm text-muted empty:hidden">
         {message ? t(message) : open && <span className="sr-only">{`${t("search.address.count")} ${suggestions.length}`}</span>}
       </p>
 
@@ -246,7 +247,7 @@ export function SearchBox({ initialPlace = "" }: { initialPlace?: string }) {
         </form>
         <button
           type="button"
-          className="rounded-md border border-zinc-300 px-4 py-2 disabled:opacity-60 dark:border-zinc-700"
+          className={buttonClass("secondary")}
           disabled={locating}
           onClick={locate}
         >

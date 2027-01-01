@@ -7,7 +7,7 @@ import { PRODUCT_TYPES } from "@/lib/search/constants";
 import { t } from "@/lib/i18n";
 import { searchUrl, SORT_PARAMS, type SearchQuery, type SortOrder } from "@/lib/search/params";
 
-const SELECT = "rounded-md border border-zinc-300 bg-background px-3 py-2 dark:border-zinc-700";
+const SELECT = "min-h-11 rounded-lg border border-control bg-white px-3 py-2";
 
 /** Filters and sorting of the results page. The URL is the state, so a change replaces it. */
 export function SearchFilters({ query, today }: { query: SearchQuery; today: LocalDate }) {
@@ -104,7 +104,7 @@ export function SearchFilters({ query, today }: { query: SearchQuery; today: Loc
           ))}
         </select>
       </label>
-      {!hasLocation && <p className="w-full text-zinc-500">{t("search.filters.needsLocation")}</p>}
+      {!hasLocation && <p className="w-full text-muted">{t("search.filters.needsLocation")}</p>}
     </fieldset>
   );
 }

@@ -49,7 +49,7 @@ export function ProductPage({
               })}
             </p>
           )}
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-muted">
             <Link href={PATHS.ranking} className="underline">
               {message("directory.nav.ranking")}
             </Link>

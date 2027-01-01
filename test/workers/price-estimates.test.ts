@@ -258,7 +258,7 @@ describe("quote", () => {
     await save();
     await db.update(deliveryRule).set({ type: null, params: null });
     const { body } = await ask(QUERY);
-    expect(body).toMatchObject({ ok: true, products: [{ from: 9000, reason: "Tarne hinda küsige ettevõttelt." }] });
+    expect(body).toMatchObject({ ok: true, products: [{ from: 9000, reason: "Tarne hinda küsi ettevõttelt." }] });
     expect(JSON.stringify(body)).not.toContain('"total"');
   });
 

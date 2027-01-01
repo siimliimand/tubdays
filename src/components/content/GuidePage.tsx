@@ -49,7 +49,7 @@ function Block({ block }: { block: GuideBlock }) {
     );
   }
   return (
-    <p className="rounded-lg border border-dashed border-amber-500 p-3 text-sm">
+    <p className="rounded-lg border border-dashed border-warn p-3 text-sm">
       {message("content.guides.gap", { what: block.gap })}
     </p>
   );

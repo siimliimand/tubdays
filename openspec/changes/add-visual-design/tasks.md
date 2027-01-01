@@ -1,10 +1,10 @@
 ## 1. Foundation (run alone: it touches files everywhere)
 
-- [ ] 1.1 Tokens and Inter in `globals.css` and `layout.tsx`; `color-scheme: light`; remove `dark:` classes; contrast test for every text pair
-- [ ] 1.2 `src/components/ui/`: Button, Field, Card, OptionCard, Notice, PriceLines, BottomBar, with render tests
-- [ ] 1.3 `src/components/illustration/` per product type and the choice for a company (first type, fallback), with tests
-- [ ] 1.4 Brand TubDays in `site.name`, titles, JSON-LD, `llms.txt` and emails; header with sign-in; footer
-- [ ] 1.5 `admin/styles.ts` on the tokens; look through every `/admin` page once
+- [x] 1.1 Tokens and Inter in `globals.css` and `layout.tsx`; `color-scheme: light`; remove `dark:` classes; contrast test for every text pair
+- [x] 1.2 `src/components/ui/`: Button, Field, Card, OptionCard, Notice, PriceLines, BottomBar, with render tests
+- [x] 1.3 `src/components/illustration/` per product type and the choice for a company (first type, fallback), with tests
+- [x] 1.4 Brand TubDays in `site.name`, titles, JSON-LD, `llms.txt` and emails; header with sign-in; footer
+- [x] 1.5 `admin/styles.ts` on the tokens; look through every `/admin` page once
 - [ ] 1.6 "Sina" in interface texts and customer emails in `et.ts`; legal texts and invitations unchanged; the owner reads the list of changed texts
 
 ## 2. Public pages

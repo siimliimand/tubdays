@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/Button";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { QuoteBody } from "@/app/api/companies/[slug]/quote/handler";
@@ -9,7 +10,7 @@ import type { Extra } from "@/lib/pricing/types";
 import { parseSearchParams } from "@/lib/search/params";
 import { AddressField, type Place } from "./AddressField";
 
-const FIELD = "min-w-0 rounded-md border border-zinc-300 bg-background px-3 py-2 dark:border-zinc-700";
+const FIELD = "min-h-11 min-w-0 rounded-lg border border-control bg-white px-3 py-2";
 
 export function Calculator({
   slug,
@@ -88,7 +89,7 @@ export function Calculator({
   const setQuantity = changed((next: Record<string, number>) => setChosen(next));
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="flex flex-col gap-3 rounded-lg border border-line p-4">
       <h3 className="text-lg font-semibold">{t("estimate.calculator.heading")}</h3>
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <div className="flex flex-wrap gap-3">
@@ -150,13 +151,13 @@ export function Calculator({
           </label>
         ))}
 
-        <button type="submit" className="self-start rounded-md bg-foreground px-4 py-2 font-medium text-background">
+        <button type="submit" className={buttonClass("primary", "self-start")}>
           {t("estimate.calculator.submit")}
         </button>
       </form>
 
       <div role="status" className="flex flex-col gap-3">
-        {result && !result.ok && <p className="text-red-600">{result.message}</p>}
+        {result && !result.ok && <p className="text-danger">{result.message}</p>}
         {result?.ok &&
           result.products.map((product, i) => (
             <div key={i} className="flex flex-col gap-1">
@@ -184,7 +185,7 @@ export function Calculator({
             </div>
           ))}
         {result?.ok && result.products.some((product) => product.lines) && (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted">
             {result.distanceKm !== undefined && `${t("search.distanceNote")} `}
             {t("estimate.note")}
           </p>

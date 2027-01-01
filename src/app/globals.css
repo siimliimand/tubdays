@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * The colours of the site. Components use them by name (`bg-primary`), never a raw palette colour.
+ * `src/components/ui/colours.test.ts` checks the contrast of every pair that carries text.
+ * `static` keeps them as variables, so that a company's colour can replace `primary` in the widget.
+ */
+@theme static {
+  --color-ink: #0f2b3d;
+  --color-muted: #435a69;
+  --color-primary: #0a6c9c;
+  --color-link: #0a5f8a;
+  --color-tint: #eaf5fb;
+  --color-line: #c4d2dc;
+  --color-control: #7b909f;
+  --color-free: #ddf1e8;
+  --color-free-ink: #0b6b47;
+  --color-taken: #f1f4f6;
+  --color-warn: #9a3b00;
+  --color-warn-tint: #fff3e6;
+  --color-danger: #b42318;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    /* One theme. Without this a phone in dark mode would darken the form fields. */
+    color-scheme: light;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  a {
+    color: var(--color-link);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-primary);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }

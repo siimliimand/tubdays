@@ -1,4 +1,5 @@
 /** A company's bookings: requests to answer first, then what is confirmed, then the rest. */
+import { buttonClass } from "@/components/ui/Button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -50,7 +51,7 @@ export default async function BookingsPage({ params, searchParams }: Props) {
         type="submit"
         name="decision"
         value={value}
-        className={secondary ? "min-h-11 rounded border border-zinc-300 px-4 text-sm dark:border-zinc-700" : `${BUTTON} min-h-11`}
+        className={buttonClass(secondary ? "secondary" : "primary")}
       >
         {label}
       </button>
@@ -66,7 +67,7 @@ export default async function BookingsPage({ params, searchParams }: Props) {
         <h1 className={HEADING}>{t("booking.dashboard.title")}</h1>
       </header>
       {outcome && (
-        <p role="status" className="rounded-lg border border-zinc-300 p-3 dark:border-zinc-700">
+        <p role="status" className="rounded-lg border border-line p-3">
           {t(`booking.dashboard.${outcome}`)}
         </p>
       )}
@@ -100,7 +101,7 @@ export default async function BookingsPage({ params, searchParams }: Props) {
                   {t("booking.dashboard.reason")}
                   <input name="reason" required maxLength={MAX_REASON} className={INPUT} />
                 </label>
-                <button type="submit" name="decision" value="cancelByCompany" className={`${BUTTON} min-h-11`}>
+                <button type="submit" name="decision" value="cancelByCompany" className={BUTTON}>
                   {t("booking.dashboard.cancel")}
                 </button>
               </form>
@@ -122,7 +123,7 @@ export default async function BookingsPage({ params, searchParams }: Props) {
             // Emptied once a booking is added, so that it is not sent twice.
             version={String(confirmed.length)}
             buttons={
-              <button type="submit" className={`${BUTTON} min-h-11`}>
+              <button type="submit" className={BUTTON}>
                 {t("booking.manual.submit")}
               </button>
             }
@@ -192,7 +193,7 @@ function Section({ title, empty, children }: { title: string; empty: boolean; ch
 function Booking({ row, now, children }: { row: ListedBooking; now: Date; children?: React.ReactNode }) {
   const status = effectiveStatus(row, now.getTime());
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-zinc-300 p-3 dark:border-zinc-700">
+    <li className="flex flex-col gap-2 rounded-lg border border-line p-3">
       <p className="font-medium">
         {formatDate(row.startDate)} – {formatDate(row.endDate)} · {row.priceSnapshot.productName}
         {row.unitName && ` (${row.unitName})`}

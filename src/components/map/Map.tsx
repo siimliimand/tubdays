@@ -9,7 +9,7 @@ export type { LatLng, MapMarker, MapOverlay, MapProps } from "./types";
 // Leaflet reads `window` on import, so it never runs on the server.
 const LeafletMap = dynamic(() => import("./LeafletMap"), {
   ssr: false,
-  loading: () => <div data-testid="map-placeholder" className="h-full w-full bg-zinc-100 dark:bg-zinc-900" />,
+  loading: () => <div data-testid="map-placeholder" className="h-full w-full bg-tint" />,
 });
 
 /**

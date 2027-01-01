@@ -42,7 +42,7 @@ export default function RankingPage() {
         ükski rendifirma ja ühtegi firmat ei kohelda teistest erinevalt.
       </p>
       <p>
-        Kui te ise valite hinna või kauguse järgi sorteerimise, kehtib teie valik vaikimisi järjestuse asemel.
+        Kui sa ise valid hinna või kauguse järgi sorteerimise, kehtib sinu valik vaikimisi järjestuse asemel.
       </p>
       <p>
         Hinna järgi sorteerimine võrdleb kõigi firmade „alates“ hinda. Hinnangulist kogusummat, milles on ka tarne ja
@@ -50,7 +50,7 @@ export default function RankingPage() {
       </p>
       <h2>Küsimused ja kaebused</h2>
       <p>
-        Kirjutage aadressil <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Kirjuta aadressil <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
     </TextPage>
   );

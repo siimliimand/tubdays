@@ -68,7 +68,7 @@ export function AddressField({ place, onChoose }: { place?: Place; onChoose: (pl
           type="text"
           autoComplete="off"
           placeholder={t("search.address.placeholder")}
-          className="min-w-0 rounded-md border border-zinc-300 bg-background px-3 py-2 dark:border-zinc-700"
+          className="min-h-11 min-w-0 rounded-lg border border-control bg-white px-3 py-2"
           value={text}
           onChange={(event) => type(event.target.value)}
         />
@@ -76,13 +76,13 @@ export function AddressField({ place, onChoose }: { place?: Place; onChoose: (pl
       {suggestions.length > 0 && (
         <ul
           aria-label={t("search.address.suggestions")}
-          className="overflow-hidden rounded-md border border-zinc-300 dark:border-zinc-700"
+          className="overflow-hidden rounded-lg border border-line"
         >
           {suggestions.map((suggestion, i) => (
             <li key={`${i}-${suggestion.label}`}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                className="w-full px-3 py-2 text-left hover:bg-tint"
                 onClick={() => {
                   cancel();
                   setText(suggestion.label);
@@ -96,7 +96,7 @@ export function AddressField({ place, onChoose }: { place?: Place; onChoose: (pl
           ))}
         </ul>
       )}
-      <p role="status" className="text-sm text-zinc-600 empty:hidden dark:text-zinc-400">
+      <p role="status" className="text-sm text-muted empty:hidden">
         {problem
           ? t(problem)
           : place && !text && message("estimate.calculator.place", { place: place.label ?? t("search.location.unnamed") })}

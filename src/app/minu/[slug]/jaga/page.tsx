@@ -32,7 +32,7 @@ export default async function SharePage({ params }: { params: Promise<{ slug: st
         <p className={HINT}>{t("widget.share.intro")}</p>
       </header>
       {!(await isBookingOpen(access.slug)) && (
-        <p role="status" className="rounded border border-amber-500 p-3 text-sm">
+        <p role="status" className="rounded-lg border border-warn bg-warn-tint p-3 text-sm">
           {t("widget.share.off")}
         </p>
       )}

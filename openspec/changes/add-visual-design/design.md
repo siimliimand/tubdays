@@ -24,7 +24,7 @@ TubDays, a dark theme, a redesign of `/admin` (it only inherits the new colours 
   | `primary` | `#0A6C9C` | main button, chosen day |
   | `link` | `#0A5F8A` | links, brand |
   | `tint` | `#EAF5FB` | illustration ground, chosen option |
-  | `line` / `control` | `#C4D2DC` / `#8CA0AE` | card borders / field borders |
+  | `line` / `control` | `#C4D2DC` / `#7B909F` | card borders / field borders (3:1, darker than in the mockups) |
   | `free` | `#DDF1E8`, text `#0B6B47` | free days, confirmed |
   | `warn` | `#9A3B00` | deadlines |
 

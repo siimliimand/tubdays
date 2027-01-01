@@ -48,7 +48,7 @@ export default async function PriceGuidePage() {
           </table>
         </div>
       )}
-      <p className="text-sm text-zinc-500">{message("directory.guide.method")}</p>
+      <p className="text-sm text-muted">{message("directory.guide.method")}</p>
     </main>
   );
 }

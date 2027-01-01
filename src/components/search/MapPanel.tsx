@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/Button";
 import { useState, useSyncExternalStore } from "react";
 import EstoniaMap from "@/components/map/Map";
 import type { MapProps } from "@/components/map/types";
@@ -30,7 +31,7 @@ export function MapPanel(props: MapProps) {
     <div className="flex flex-col gap-3 lg:sticky lg:top-4">
       <button
         type="button"
-        className="self-start rounded-md border border-zinc-300 px-4 py-2 lg:hidden dark:border-zinc-700"
+        className={buttonClass("secondary", "self-start lg:hidden")}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >

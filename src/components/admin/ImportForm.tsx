@@ -34,7 +34,7 @@ export function ImportForm({ action }: { action: (state: ImportState, form: Form
         <input type="file" accept=".csv,text/csv" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
       </label>
       {(tooLarge || error) && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {tooLarge ? t("admin.import.tooLarge") : error}
         </p>
       )}

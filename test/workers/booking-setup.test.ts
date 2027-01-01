@@ -267,9 +267,9 @@ describe("settings, readiness and switch", () => {
     expect(html).toContain('name="new.acme-p"');
     expect(html).toContain('value="Tünn"');
     expect(html).toContain("Rentnik tagab");
-    expect(html).toContain("Salvestage renditingimused");
+    expect(html).toContain("Salvesta renditingimused");
     expect(html).not.toContain("Lülita broneerimine sisse</button>");
-    expect(await dashboard()).toContain("Lisage vähemalt üks tünn");
+    expect(await dashboard()).toContain("Lisa vähemalt üks tünn");
     expect(await units()).toEqual([]);
   });
 

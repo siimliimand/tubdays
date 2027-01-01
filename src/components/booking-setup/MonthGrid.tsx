@@ -8,11 +8,11 @@ import type { LocalDate } from "@/lib/pricing/types";
 
 /** Not colour alone: a blocked day is struck through, a busy one dotted. */
 const CELL: Record<DayState, string> = {
-  free: "border-zinc-300 dark:border-zinc-700",
-  blocked: "border-red-600 bg-red-600/15 line-through",
-  busy: "border-dotted border-amber-600 bg-amber-500/20",
+  free: "border-line",
+  blocked: "border-danger bg-taken line-through",
+  busy: "border-dotted border-warn bg-warn-tint",
 };
-const BOX = "flex min-h-11 items-center justify-center rounded border text-sm tabular-nums";
+const BOX = "flex min-h-11 items-center justify-center rounded-lg border text-sm tabular-nums";
 
 export function MonthGrid({
   days,
@@ -31,7 +31,7 @@ export function MonthGrid({
     <div className="flex flex-col gap-2">
       <ul className="grid grid-cols-7 gap-1">
         {eachDay(monday, addDays(monday, 7)).map((date) => (
-          <li key={date} aria-hidden="true" className="text-center text-xs text-zinc-500">
+          <li key={date} aria-hidden="true" className="text-center text-xs text-muted">
             {t(`calendar.weekday.${dayOfWeek(date)}`)}
           </li>
         ))}
@@ -40,7 +40,7 @@ export function MonthGrid({
         ))}
         {days.map(({ date, state }) => {
           const label = `${formatDate(date as LocalDate)}: ${t(`setup.day.${state}`)}`;
-          const cell = `${BOX} ${CELL[state]} ${date === selected ? "ring-2 ring-foreground" : ""}`;
+          const cell = `${BOX} ${CELL[state]} ${date === selected ? "ring-2 ring-primary" : ""}`;
           return (
             <li key={date} title={label}>
               {date < today ? (

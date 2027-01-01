@@ -19,7 +19,7 @@ export function BookingClashes({ slug, clashes, onBookingsPage }: Props) {
   if (clashes.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3 rounded border border-amber-500 p-3">
+    <section className="flex flex-col gap-3 rounded-lg border border-warn bg-warn-tint p-3">
       <h2 className={SUBHEADING}>{t("conflict.heading")}</h2>
       <p className="text-sm">{t("conflict.intro")}</p>
       <ul className="flex flex-col gap-3">

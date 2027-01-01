@@ -207,6 +207,6 @@ describe("/admin/metrics", () => {
     );
     const html = await page();
     expect(html).toContain("30 / 200 · 15%</td>");
-    expect(html).toContain('2 / 40 · 5%<span class="text-zinc-500"> (suunav)</span>');
+    expect(html).toContain('2 / 40 · 5%<span class="text-muted"> (suunav)</span>');
   });
 });

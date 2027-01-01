@@ -25,7 +25,7 @@ export default function Home() {
       <JsonLd data={websiteJsonLd(SITE)} />
       <div className="flex flex-col gap-4">
         <h1 className="text-4xl font-semibold tracking-tight">{t("directory.home.heading")}</h1>
-        <p className="max-w-xl text-lg leading-8 text-zinc-600 dark:text-zinc-400">{t("directory.home.intro")}</p>
+        <p className="max-w-xl text-lg leading-8 text-muted">{t("directory.home.intro")}</p>
         <Suspense>
           <SearchBox />
         </Suspense>

@@ -49,7 +49,7 @@ export function InvitationForm({
         </label>
       )}
       {state.errors && !pending && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.errors.form}
         </p>
       )}

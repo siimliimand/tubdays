@@ -47,7 +47,7 @@ export async function AvailabilitySection({ slug }: { slug: string }) {
         <AvailabilityWeeks days={days} />
       )}
       {(feeds.length > 0 || state.bookingOn) && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-muted">
           {lastRead &&
             `${message("calendar.section.lastRead", {
               time: `${formatDate(estonianDate(new Date(lastRead)))} ${time.format(new Date(lastRead))}`,

@@ -64,7 +64,7 @@ async function Reports() {
                   </td>
                   <td>{price.checkedAt}</td>
                   <td>{price.age}</td>
-                  <td className={price.hidden ? "text-red-600" : ""}>
+                  <td className={price.hidden ? "text-danger" : ""}>
                     {t(price.hidden ? "admin.reports.hidden" : "admin.reports.due")}
                   </td>
                 </tr>

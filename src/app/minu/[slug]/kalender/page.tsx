@@ -77,7 +77,7 @@ export default async function BlocksPage({
                     href={url({ unit: u.id })}
                     prefetch={false}
                     aria-current={u.id === unit.id ? "page" : undefined}
-                    className="block rounded border border-zinc-300 px-3 py-1.5 text-sm aria-[current]:bg-foreground aria-[current]:text-background dark:border-zinc-700"
+                    className="flex min-h-11 items-center rounded-lg border border-control px-4 font-semibold text-ink aria-[current]:bg-primary aria-[current]:text-white"
                   >
                     {u.name}
                   </Link>

@@ -11,7 +11,7 @@ export async function ClaimLink({ slug }: { slug: string }) {
   const [found] = await accountDb().select({ status: company.status }).from(company).where(eq(company.slug, slug));
   const claimed = found?.status === "claimed";
   return (
-    <aside className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+    <aside className="rounded-lg border border-line p-4 text-sm">
       <h2 className="font-semibold">{message("directory.company.claimHeading")}</h2>
       <p>
         <Link

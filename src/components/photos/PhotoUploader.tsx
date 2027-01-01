@@ -106,12 +106,12 @@ export function PhotoUploader({ url, free }: { url: string; free: number }) {
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
       {done && (
-        <p role="status" className="text-sm text-green-600">
+        <p role="status" className="text-sm text-free-ink">
           {message("photo.upload.done")}
         </p>
       )}

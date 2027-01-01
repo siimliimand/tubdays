@@ -88,13 +88,13 @@ export function AddressInput({
       {suggestions.length > 0 && (
         <ul
           aria-label={t("search.address.suggestions")}
-          className="overflow-hidden rounded-md border border-zinc-300 dark:border-zinc-700"
+          className="overflow-hidden rounded-lg border border-line"
         >
           {suggestions.map((suggestion, i) => (
             <li key={`${i}-${suggestion.label}`}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                className="w-full px-3 py-2 text-left hover:bg-tint"
                 onClick={() => {
                   cancel();
                   onChoose({ address: suggestion.label, addressQuery: text.trim() });
@@ -108,7 +108,7 @@ export function AddressInput({
           ))}
         </ul>
       )}
-      <p role="status" className="text-sm text-zinc-600 empty:hidden dark:text-zinc-400">
+      <p role="status" className="text-sm text-muted empty:hidden">
         {problem && t(problem)}
       </p>
     </div>
