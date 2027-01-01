@@ -116,6 +116,15 @@ stub from requests.
 **Not code, start early:** a lawyer's review of the company terms with the data processing agreement, and Google's
 verification for calendar scopes before two-way sync (docs/03 §3.8).
 
+## Wave 7: alone
+
+| Change | Status | Owns (only this change edits these) |
+|--------|--------|--------------------------------------|
+| `add-visual-design` | Proposed (2027-01-01) | The look of every page: `globals.css`, layout, most of `src/components/`, `/otsi`, `/rendifirma`, `/minu`, texts in `et.ts` |
+
+It touches files everywhere, so nothing else should run next to its first task group. Do the open phone checks below after
+it, on the new screens.
+
 ## Open tasks in archived changes
 
 - `add-admin-import-ui` 4.5: On staging: import a file, edit and hide a company through Access
