@@ -24,7 +24,7 @@ export function Header() {
   ));
   return (
     <header className="relative border-b border-line">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:px-8">
         <Link href={PATHS.home} className="flex min-h-11 items-center text-2xl font-bold tracking-tight">
           {t("site.name")}
         </Link>

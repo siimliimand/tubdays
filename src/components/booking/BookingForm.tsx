@@ -47,6 +47,8 @@ export interface BookingFormProps {
   pickup: boolean;
   terms: TermsSnapshot;
   turnstile: ReactNode;
+  /** What the visitor chose before. The end is the day the tub goes back. */
+  days?: { startDate: LocalDate; endDate: LocalDate };
 }
 
 type State = BookingState & { attempt: number };
@@ -55,8 +57,8 @@ export function BookingForm(props: BookingFormProps) {
   const { slug, channel, company, products, extras, terms, turnstile } = props;
   const [selection, setSelection] = useState<Selection>({
     productId: products.length === 1 ? products[0].id : "",
-    startDate: "",
-    endDate: "",
+    startDate: props.days?.startDate ?? "",
+    endDate: props.days?.endDate ?? "",
     fulfilment: props.delivery ? "delivery" : "pickup",
     address: "",
     addressQuery: "",

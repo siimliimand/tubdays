@@ -5,7 +5,7 @@
  * up again, together with what was typed.
  */
 import { useEffect, useRef, useState } from "react";
-import { TYPING_PAUSE_MS } from "@/components/search/SearchBox";
+import { TYPING_PAUSE_MS } from "@/components/search/PlaceField";
 import { MAX_ADDRESS } from "@/lib/booking/form";
 import type { AddressSuggestion } from "@/lib/geo/types";
 import { t, type MessageKey } from "@/lib/i18n";

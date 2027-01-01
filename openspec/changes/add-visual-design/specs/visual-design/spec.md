@@ -18,7 +18,7 @@ the "powered by" line and where the contract names the intermediary.
 - **THEN** there is no portal header and no link to other companies
 
 ### Requirement: Picture for every company
-A company without a photo SHALL be shown with the illustration of its first product type, the same for every company of
+A company without a photo SHALL be shown with the illustration of its first product type, or of a sauna and a tub when it rents both, the same for every company of
 that type. A photo SHALL always take its place.
 
 #### Scenario: No photo

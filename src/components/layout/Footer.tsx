@@ -19,7 +19,7 @@ const LINKS = [
 export function Footer() {
   return (
     <footer className="mt-8 border-t border-line text-sm">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 lg:px-8">
         <nav aria-label={t("directory.nav.label")} className="flex flex-wrap gap-x-5">
           {LINKS.map(([href, key]) => (
             <Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">

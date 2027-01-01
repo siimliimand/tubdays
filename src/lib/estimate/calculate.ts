@@ -7,6 +7,7 @@ import { addDays, diffDays } from "@/lib/pricing/dates";
 import { fromPrice } from "@/lib/pricing/from-price";
 import { PRICE_STALE_DAYS } from "@/lib/pricing/price-display";
 import { quote } from "@/lib/pricing/quote";
+import { isOfType, type SearchType } from "@/lib/search/constants";
 import type { DeliveryRule, ExtraSelection, LocalDate, Money, Quote } from "@/lib/pricing/types";
 
 export const MAX_RENTAL_DAYS = 14;
@@ -37,6 +38,7 @@ export type Estimate =
   | { ok: false; reason: NoTotalReason; requiredDays?: number };
 
 export interface ProductEstimate {
+  type: ProductType;
   name: string;
   /** The product's "from" price. */
   from: Money;
@@ -48,9 +50,9 @@ export function isFresh(confirmedAt: LocalDate, now: LocalDate): boolean {
   return diffDays(confirmedAt, now) <= PRICE_STALE_DAYS;
 }
 
-export function freshRates(company: DirectoryCompany, now: LocalDate, type?: ProductType): DirectoryRate[] {
+export function freshRates(company: DirectoryCompany, now: LocalDate, type?: SearchType): DirectoryRate[] {
   return (company.pricing?.rates ?? []).filter(
-    (rate) => isFresh(rate.confirmedAt, now) && (!type || rate.type === type),
+    (rate) => isFresh(rate.confirmedAt, now) && isOfType(rate.type, type),
   );
 }
 
@@ -122,9 +124,10 @@ export function estimateProducts(
   company: DirectoryCompany,
   request: EstimateRequest,
   now: LocalDate,
-  type?: ProductType,
+  type?: SearchType,
 ): ProductEstimate[] {
   return freshRates(company, now, type).map((rate) => ({
+    type: rate.type,
     name: rate.name,
     from: fromPrice(rate.product, company.pricing!.extras, now),
     result: estimate(company, rate, request),

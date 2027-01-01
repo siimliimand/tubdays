@@ -1,10 +1,11 @@
-import { act } from "react";
+import { act, createRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { SearchBox, TYPING_PAUSE_MS } from "./SearchBox";
+import type { Place } from "@/lib/search/places";
+import { PlaceField, TYPING_PAUSE_MS, type PlaceFieldHandle } from "./PlaceField";
 
-const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const onChoose = vi.fn<(place?: Place) => void>();
+const handle = createRef<PlaceFieldHandle>();
 
 const SUGGESTIONS = [
   { label: "Rüütli tn 1, Tartu linn", lat: 58.3805236, lng: 26.7219512, settlement: "Tartu linn", countyCode: "EE-79" },
@@ -20,18 +21,17 @@ let container: HTMLElement;
 const input = () => container.querySelector<HTMLInputElement>('[role="combobox"]')!;
 const options = () => [...container.querySelectorAll('[role="option"]')];
 const status = () => container.querySelector('[role="status"]')!.textContent;
-const select = () => container.querySelector("select")!;
-const button = (text: string) => [...container.querySelectorAll("button")].find((b) => b.textContent === text)!;
-const pushed = () => new URL(push.mock.lastCall![0], "https://x.test").searchParams;
+const texts = () => options().map((option) => option.textContent);
+const DEVICE = "Kasuta minu asukohta";
 
-async function render(initialPlace?: string) {
+async function render(place?: Place) {
   container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
-  await act(async () => root.render(<SearchBox initialPlace={initialPlace} />));
+  await act(async () => root.render(<PlaceField handle={handle} place={place} onChoose={onChoose} />));
 }
 
 /** React tracks input values itself, so the value is set through the native setter. */
-async function setValue(element: HTMLInputElement | HTMLSelectElement, value: string, event: string) {
+async function setValue(element: HTMLInputElement, value: string, event: string) {
   await act(async () => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value")!.set!.call(element, value);
     element.dispatchEvent(new Event(event, { bubbles: true }));
@@ -65,13 +65,41 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
-  window.history.replaceState(null, "", "/");
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
-describe("address autocomplete", () => {
+describe("towns", () => {
+  it("offers the device and the largest towns in the empty field, without asking anyone", async () => {
+    const ask = geolocation("denied");
+    await render();
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    await act(async () => input().focus());
+    expect(texts()).toEqual([DEVICE, "Tallinn", "Tartu", "Pärnu", "Narva"]);
+    expect(ask).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("finds a town at once, whatever the accents, and without the address service", async () => {
+    answer({ ok: false }, 503);
+    await render();
+    await type("Tar");
+    expect(texts()).toEqual(["Tartu"]);
+    await type("parnu");
+    await wait();
+    expect(texts()).toEqual(["Pärnu", "Pärnu rannik"]);
+    expect(status()).not.toContain("ei tööta");
+    await click(options()[0]);
+    expect(onChoose).toHaveBeenLastCalledWith({
+      label: "Pärnu",
+      point: { lat: expect.any(Number), lng: expect.any(Number), countyCode: "EE-68" },
+    });
+    expect(input().value).toBe("Pärnu");
+  });
+});
+
+describe("addresses", () => {
   it("makes one request for text typed without a pause", async () => {
     await render();
     for (let length = 1; length <= 10; length++) {
@@ -85,13 +113,16 @@ describe("address autocomplete", () => {
     expect(options()).toHaveLength(2);
   });
 
-  it("does not look up three characters while typing, but does on Enter", async () => {
+  it("gives the settlement and a rounded point, never the street", async () => {
     await render();
-    await type("Elv");
+    await type("Rüütli 1");
     await wait();
-    expect(fetchMock).not.toHaveBeenCalled();
-    await press("Enter");
-    expect(fetchMock.mock.lastCall![0]).toBe("/api/address?q=Elv&manual=1");
+    await click(options()[0]);
+    expect(onChoose).toHaveBeenLastCalledWith({
+      label: "Tartu linn",
+      point: { lat: 58.381, lng: 26.722, countyCode: "EE-79" },
+    });
+    expect(input().value).toBe("Tartu linn");
   });
 
   it("is used with the keyboard: arrows highlight, Enter chooses", async () => {
@@ -99,18 +130,14 @@ describe("address autocomplete", () => {
     await type("Rüütli 1");
     await wait();
     expect(input().getAttribute("aria-expanded")).toBe("true");
-
     await press("ArrowDown");
     await press("ArrowDown");
     await press("ArrowDown"); // wraps to the first
     await press("ArrowUp"); // and back to the last
     expect(input().getAttribute("aria-activedescendant")).toBe(options()[1].id);
     expect(options()[1].getAttribute("aria-selected")).toBe("true");
-
     await press("Enter");
-    expect(push).toHaveBeenCalledOnce();
-    expect(Object.fromEntries(pushed())).toEqual({ asukoht: "Pärnu linn", lat: "58.385", lng: "24.497", mk: "EE-68" });
-    expect(input().value).toBe("Pärnu linn");
+    expect(onChoose).toHaveBeenLastCalledWith(expect.objectContaining({ label: "Pärnu linn" }));
     expect(input().getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -120,24 +147,6 @@ describe("address autocomplete", () => {
     await wait();
     await press("Escape");
     expect(input().getAttribute("aria-expanded")).toBe("false");
-  });
-
-  it("puts the settlement in the URL, not the street, when a suggestion is clicked", async () => {
-    await render();
-    await type("Rüütli 1");
-    await wait();
-    await click(options()[0]);
-    expect(pushed().get("asukoht")).toBe("Tartu linn");
-    expect(decodeURIComponent(push.mock.lastCall![0])).not.toContain("Rüütli");
-  });
-
-  it("keeps the filters of the results page", async () => {
-    window.history.replaceState(null, "", "/otsi?tyyp=sauna&ise=1&sort=hind&lat=59.4&lng=24.7");
-    await render();
-    await type("Rüütli 1");
-    await wait();
-    await click(options()[0]);
-    expect(Object.fromEntries(pushed())).toMatchObject({ tyyp: "sauna", ise: "1", sort: "hind", lat: "58.381" });
   });
 
   it("ignores the answer to text that has since changed", async () => {
@@ -152,69 +161,103 @@ describe("address autocomplete", () => {
   });
 
   it.each([
-    [{ ok: false }, 503, "Vali linn loendist"],
+    [{ ok: false }, 503, "Kirjuta linna nimi"],
     [{ ok: false, reason: "RATE_LIMITED" }, 429, "Liiga palju päringuid"],
     [{ ok: true, suggestions: [] }, 200, "ei leidnud"],
-  ])("says what happened for %o and keeps the town picker", async (body, code, message) => {
+  ])("says what happened for %o", async (body, code, message) => {
     answer(body, code);
     await render();
     await type("Rüütli 1");
     await wait();
     expect(status()).toContain(message);
-    expect(select().disabled).toBe(false);
   });
 
-  it("offers the town picker when the request fails", async () => {
+  it("says so when the request fails", async () => {
     fetchMock.mockRejectedValue(new TypeError("offline"));
     await render();
     await type("Rüütli 1");
     await wait();
-    expect(status()).toContain("Vali linn loendist");
+    expect(status()).toContain("Kirjuta linna nimi");
   });
+});
 
-  it("is pre-filled with initialPlace without looking it up", async () => {
-    await render("Tartu linn");
+describe("a place from before", () => {
+  const TARTU = { label: "Tartu", point: { lat: 58.38, lng: 26.72 } };
+
+  it("fills the field without a lookup, and is dropped once the text changes", async () => {
+    await render(TARTU);
     await wait();
-    expect(input().value).toBe("Tartu linn");
+    expect(input().value).toBe("Tartu");
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(handle.current!.settle()).toEqual({ place: TARTU });
+    await type("Tart");
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 });
 
-describe("town picker", () => {
-  it("opens the results for the chosen town", async () => {
+describe("settle", () => {
+  const settle = async () => {
+    let result: ReturnType<PlaceFieldHandle["settle"]> | undefined;
+    await act(async () => void (result = handle.current!.settle()));
+    return result;
+  };
+
+  it("lets an empty field through without a place", async () => {
     await render();
-    expect(button("Näita").disabled).toBe(true);
-    await setValue(select(), "tartu", "change");
-    await click(button("Näita"));
-    expect(Object.fromEntries(pushed())).toEqual({ asukoht: "Tartu", lat: "58.38", lng: "26.722", mk: "EE-79" });
+    expect(await settle()).toEqual({});
+  });
+
+  it("takes a town that was typed out", async () => {
+    await render();
+    await type("tartu ");
+    expect(await settle()).toEqual({ place: expect.objectContaining({ label: "Tartu" }) });
+  });
+
+  it("looks up anything else at once and asks to choose", async () => {
+    await render();
+    await type("Elv");
+    await wait();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await settle()).toBeNull();
+    expect(fetchMock.mock.lastCall![0]).toBe("/api/address?q=Elv&manual=1");
+    expect(options()).toHaveLength(2);
+    expect(status()).toContain("Vali koht loendist");
   });
 });
 
-describe("geolocation", () => {
-  it("is asked for only on a button press and rounded", async () => {
+describe("the position of the device", () => {
+  const useDevice = async () => {
+    await act(async () => input().focus());
+    await press("ArrowDown");
+    await press("Enter");
+  };
+
+  it("is asked for only when chosen, and rounded", async () => {
     const ask = geolocation({ latitude: 58.3801234, longitude: 26.7219876 });
     await render();
+    await act(async () => input().focus());
     expect(ask).not.toHaveBeenCalled();
-    await click(button("Kasuta minu asukohta"));
-    expect(Object.fromEntries(pushed())).toEqual({ lat: "58.38", lng: "26.722" });
+    await click(options()[0]);
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith({ point: { lat: 58.38, lng: 26.722 } });
+    expect(input().value).toBe("Valitud punkt");
   });
 
-  it("leaves the other two ways working when refused", async () => {
+  it("leaves the field working when refused", async () => {
     geolocation("denied");
     await render();
-    await click(button("Kasuta minu asukohta"));
-    expect(push).not.toHaveBeenCalled();
-    expect(status()).toContain("Sisesta aadress või vali linn");
-    await setValue(select(), "tartu", "change");
-    await click(button("Näita"));
-    expect(push).toHaveBeenCalledOnce();
+    await useDevice();
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(status()).toContain("Kirjuta aadress");
+    await type("Tartu");
+    await click(options()[0]);
+    expect(onChoose).toHaveBeenCalledOnce();
   });
 
-  it("does not use a position outside Estonia", async () => {
+  it("is not used outside Estonia", async () => {
     geolocation({ latitude: 60.17, longitude: 24.94 });
     await render();
-    await click(button("Kasuta minu asukohta"));
-    expect(push).not.toHaveBeenCalled();
+    await useDevice();
+    expect(onChoose).not.toHaveBeenCalled();
     expect(status()).toContain("väljaspool Eestit");
   });
 });

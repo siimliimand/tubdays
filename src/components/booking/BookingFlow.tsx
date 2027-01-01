@@ -13,9 +13,17 @@ import { createDb } from "@/lib/db/client";
 import { estonianDate } from "@/lib/directory/today";
 import { getBinding } from "@/lib/env";
 import { t } from "@/lib/i18n";
-import { BookingForm } from "./BookingForm";
+import { BookingForm, type BookingFormProps } from "./BookingForm";
 
-export async function BookingFlow({ slug, channel }: { slug: string; channel: CustomerChannel }) {
+export async function BookingFlow({
+  slug,
+  channel,
+  days,
+}: {
+  slug: string;
+  channel: CustomerChannel;
+  days?: BookingFormProps["days"];
+}) {
   await connection();
   const company = await findBookingCompany(createDb(getBinding("DB")), slug, new Date());
   if (!company) return null;
@@ -24,7 +32,7 @@ export async function BookingFlow({ slug, channel }: { slug: string; channel: Cu
 
   return (
     <section aria-labelledby="booking" className="flex flex-col gap-4">
-      <h2 id="booking" className="text-xl font-semibold">
+      <h2 id="booking" className="text-xl font-bold">
         {t("booking.heading")}
       </h2>
       <p>{t("booking.intro")}</p>
@@ -44,6 +52,7 @@ export async function BookingFlow({ slug, channel }: { slug: string; channel: Cu
         delivery={deliveryRule !== null && listing.serviceAreas.length > 0}
         pickup={listing.selfPickup}
         terms={settings}
+        days={days}
         turnstile={<Turnstile />}
       />
     </section>

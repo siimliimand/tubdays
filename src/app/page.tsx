@@ -2,89 +2,117 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/layout/JsonLd";
-import { SearchBox } from "@/components/search/SearchBox";
+import { CompanyMap } from "@/components/map/CompanyMap";
+import { HomeSearch } from "@/components/search/HomeSearch";
+import { buttonClass } from "@/components/ui/Button";
 import { publishedGuides } from "@/lib/content/guides";
-import { PRODUCT_PAGE_KEYS } from "@/lib/content/products";
+import { getDirectoryCompanies, priceFor } from "@/lib/directory";
+import { priceLabel } from "@/lib/directory/format";
 import { SITE, toMetadata } from "@/lib/directory/site";
-import { PLACES, type PlaceType } from "@/lib/geo";
+import { estonianDate } from "@/lib/directory/today";
+import { placesByRegion } from "@/lib/geo/regions";
 import { t } from "@/lib/i18n";
 import { pageMeta, PATHS, websiteJsonLd } from "@/lib/seo";
+import { getTilesUrl } from "@/lib/tiles/url";
 
 export const metadata: Metadata = toMetadata(pageMeta("home", {}, SITE));
 
-const GROUPS: [PlaceType, "directory.home.towns" | "directory.home.counties" | "directory.home.areas"][] = [
-  ["town", "directory.home.towns"],
-  ["county", "directory.home.counties"],
-  ["area", "directory.home.areas"],
-];
+const MAP = "h-100 w-full lg:h-full";
 
 export default function Home() {
   const guides = publishedGuides();
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-12">
+    <main className="flex w-full flex-1 flex-col">
       <JsonLd data={websiteJsonLd(SITE)} />
-      <div className="flex flex-col gap-4">
-        <h1 className="text-4xl font-semibold tracking-tight">{t("directory.home.heading")}</h1>
-        <p className="max-w-xl text-lg leading-8 text-muted">{t("directory.home.intro")}</p>
-        <Suspense>
-          <SearchBox />
+      <div className="grid lg:min-h-176 lg:grid-cols-[minmax(0,35rem)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-5 px-4 py-8 lg:px-8 lg:py-12">
+          <h1 className="text-4xl font-bold tracking-tight text-balance lg:text-5xl">{t("directory.home.heading")}</h1>
+          <p className="text-lg text-muted">{t("directory.home.intro")}</p>
+          <HomeSearch />
+        </div>
+        <Suspense fallback={<div className={`bg-tint ${MAP}`} />}>
+          <HomeMap />
         </Suspense>
       </div>
-      <section aria-labelledby="products" className="flex flex-col gap-2">
-        <h2 id="products" className="text-2xl font-semibold">
-          {t("content.home.products")}
-        </h2>
-        <ul className="flex flex-wrap gap-x-4 gap-y-2">
-          {PRODUCT_PAGE_KEYS.map((page) => (
-            <li key={page}>
-              <Link href={PATHS[page]} className="underline underline-offset-4">
-                {t(`content.nav.${page}`)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section aria-labelledby="places" className="flex flex-col gap-4">
-        <h2 id="places" className="text-2xl font-semibold">
-          {t("directory.home.places")}
-        </h2>
-        {GROUPS.map(([type, title]) => (
-          <div key={type} className="flex flex-col gap-2">
-            <h3 className="font-semibold">{t(title)}</h3>
-            <ul className="flex flex-wrap gap-x-4 gap-y-2">
-              {PLACES.filter((place) => place.type === type).map((place) => (
-                <li key={place.slug}>
-                  <Link href={PATHS.place(place.slug)} className="underline underline-offset-4">
-                    {place.name}
+
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-12 lg:px-8">
+        <section aria-labelledby="places" className="flex flex-col gap-5">
+          <h2 id="places" className="text-2xl font-bold tracking-tight lg:text-3xl">
+            {t("directory.home.places")}
+          </h2>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {placesByRegion().map(({ region, places }) => (
+              <div key={region}>
+                <h3 className="font-bold">{t(`directory.home.region.${region}`)}</h3>
+                <ul className="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
+                  {places.map((place) => (
+                    <li key={place.slug}>
+                      {/* Forty links: fetching each page ahead would cost more than the page itself. */}
+                      <Link
+                        href={PATHS.place(place.slug)}
+                        prefetch={false}
+                        className="flex min-h-11 items-center underline-offset-4 hover:underline lg:min-h-9"
+                      >
+                        {place.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {guides.length > 0 && (
+          <section aria-labelledby="guides" className="flex flex-col gap-2">
+            <h2 id="guides" className="text-2xl font-bold tracking-tight">
+              {t("content.guides.heading")}
+            </h2>
+            <ul>
+              {guides.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={PATHS.guide(guide.slug)} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+                    {guide.title}
                   </Link>
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        <section
+          aria-labelledby="companies"
+          className="flex flex-col items-start gap-4 rounded-xl bg-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        >
+          <div>
+            <h2 id="companies" className="text-xl font-bold">
+              {t("content.home.companies")}
+            </h2>
+            <p className="text-muted">{t("content.home.companiesText")}</p>
           </div>
-        ))}
-      </section>
-      {guides.length > 0 && (
-        <section aria-labelledby="guides" className="flex flex-col gap-2">
-          <h2 id="guides" className="text-2xl font-semibold">
-            {t("content.guides.heading")}
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {guides.map((guide) => (
-              <li key={guide.slug}>
-                <Link href={PATHS.guide(guide.slug)} className="underline underline-offset-4">
-                  {guide.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Link href={PATHS.forCompanies} className={buttonClass("secondary", "shrink-0")}>
+            {t("content.home.companiesLink")}
+          </Link>
         </section>
-      )}
-      <p>
-        {t("content.home.companies")}{" "}
-        <Link href={PATHS.forCompanies} className="underline underline-offset-4">
-          {t("content.nav.forCompanies")}
-        </Link>
-      </p>
+      </div>
     </main>
+  );
+}
+
+/** Every public company, each with the same marker. The search above works without it. */
+async function HomeMap() {
+  const companies = await getDirectoryCompanies();
+  const now = estonianDate();
+  return (
+    <CompanyMap
+      className={MAP}
+      tilesUrl={getTilesUrl()}
+      markers={companies.map((company) => ({
+        id: company.slug,
+        name: company.name,
+        ...company.base,
+        label: priceLabel(priceFor(company, now)),
+      }))}
+    />
   );
 }

@@ -33,7 +33,7 @@ export async function StandaloneBooking({ slug, channel }: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{company.name}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{company.name}</h1>
       {photos[0] && (
         // eslint-disable-next-line @next/next/no-img-element -- resized on upload
         <img

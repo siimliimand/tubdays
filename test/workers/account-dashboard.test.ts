@@ -285,7 +285,7 @@ describe("company-supplied prices", () => {
     expect(await shown()).toMatchObject({ kind: "from" });
     expect(await send("hideCompanyPrices")).toEqual({ saved: true });
     expect((await detail()).company.priceStatus).toBe("none");
-    expect(renderToStaticMarkup(PriceText({ price: await shown() }))).toContain("Hind küsi ettevõttelt");
+    expect(renderToStaticMarkup(PriceText({ price: await shown() }))).toContain("Küsi hinda");
   });
 });
 

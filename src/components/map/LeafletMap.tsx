@@ -7,6 +7,7 @@ import { PMTiles } from "pmtiles";
 import { leafletLayer } from "protomaps-leaflet";
 import { useEffect, useMemo } from "react";
 import { Circle, GeoJSON, MapContainer, Marker, useMap } from "react-leaflet";
+import { PAINT_RULES, WATER } from "./style";
 import type { MapMarker, MapOverlay, MapProps } from "./types";
 
 const ATTRIBUTION =
@@ -48,7 +49,7 @@ export default function LeafletMap({ tilesUrl, markers = [], customerLocation, o
         <CompanyMarker key={marker.id} marker={marker} selected={marker.id === selectedId} onSelect={onSelect} />
       ))}
       {customerLocation && (
-        <Marker position={customerLocation} icon={customerIcon} interactive={false} keyboard={false} />
+        <Marker position={customerLocation} icon={customerIcon} interactive={false} keyboard={false} zIndexOffset={-1000} />
       )}
     </MapContainer>
   );
@@ -74,14 +75,17 @@ function BaseLayer({ tilesUrl }: { tilesUrl: string }) {
       .getHeader()
       .then(({ maxZoom }) => {
         if (removed) return;
-        layer = leafletLayer({
+        const base = leafletLayer({
           url: archive,
           // Zooming past the archive's deepest level scales its vectors instead of requesting missing tiles.
           maxDataZoom: maxZoom,
           flavor: "light",
           lang: "et",
           attribution: "",
-        }) as unknown as L.Layer;
+        });
+        base.paintRules = PAINT_RULES;
+        base.backgroundColor = WATER;
+        layer = base as unknown as L.Layer;
         layer.addTo(map);
       })
       .catch((error) => console.error("Map tiles failed to load", error));

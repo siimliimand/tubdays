@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CompanyCard } from "@/components/company/CompanyCard";
+import { CompanyMap } from "@/components/map/CompanyMap";
 import { SearchMetrics } from "@/components/metrics/SearchMetrics";
-import { MapPanel } from "@/components/search/MapPanel";
-import { SearchBox } from "@/components/search/SearchBox";
+import { ResultsPlace } from "@/components/search/ResultsPlace";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { availabilityBySlug } from "@/lib/calendar/queries";
 import { createDb } from "@/lib/db/client";
@@ -13,9 +13,9 @@ import { SITE, toMetadata } from "@/lib/directory/site";
 import { estonianDate } from "@/lib/directory/today";
 import { getBinding } from "@/lib/env";
 import { estimatesFor } from "@/lib/estimate";
-import { message } from "@/lib/directory/format";
+import { formatEuro, message, priceLabel } from "@/lib/directory/format";
 import { t } from "@/lib/i18n";
-import { EMPTY_QUERY, parseSearchParams, searchUrl } from "@/lib/search/params";
+import { companyUrl, EMPTY_QUERY, parseSearchParams, searchUrl } from "@/lib/search/params";
 import { searchResults, withAvailability } from "@/lib/search/results";
 import { pageMeta, PATHS } from "@/lib/seo";
 import { getTilesUrl } from "@/lib/tiles/url";
@@ -27,9 +27,12 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-3xl font-semibold tracking-tight">{t("search.heading")}</h1>
-      <Suspense fallback={<p role="status">{t("search.loading")}</p>}>
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3 px-4 pt-3 pb-8 lg:px-8 lg:pt-5">
+      {/* The field and the results say it to the eye; the heading is for screen readers. */}
+      <h1 className="sr-only">{t("search.heading")}</h1>
+      <Suspense fallback={<p role="status" data-loading>
+            {t("search.loading")}
+          </p>}>
         <Search searchParams={searchParams} />
       </Suspense>
     </main>
@@ -56,40 +59,42 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
   const estimates = estimatesFor(companies, query, now);
   const filtered = results.length === 0 && companies.length > 0;
 
+  const reasons = new Set([...estimates.values()].map(({ result }) => (result.ok ? undefined : result.reason)));
+  // What the visitor can still add to see totals.
+  const missing = !query.date && reasons.has("NO_DATE") ? "NO_DATE" : reasons.has("NO_PLACE") ? "NO_PLACE" : undefined;
+
   return (
     <>
-      {/* A new location, e.g. through the back button, resets the box. */}
-      <SearchBox key={query.label ?? ""} initialPlace={query.label} />
-      <p>
-        {query.point ? (
-          <>
-            {t("search.location.current")} <strong>{query.label ?? t("search.location.unnamed")}</strong>
-          </>
-        ) : (
-          t("search.location.none")
-        )}
-      </p>
-      <SearchFilters query={query} today={now} />
-
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="lg:order-2">
-          <MapPanel
-            tilesUrl={getTilesUrl()}
-            customerLocation={query.point && { lat: query.point.lat, lng: query.point.lng }}
-            markers={results.map(({ company }) => ({ id: company.slug, name: company.name, ...company.base }))}
-          />
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:gap-3">
+        <div className="lg:w-96">
+          {/* A new location, e.g. through the back button, resets the field. */}
+          <ResultsPlace key={`${query.label} ${query.point?.lat} ${query.point?.lng}`} query={query} />
         </div>
+        <SearchFilters query={query} today={now} />
+      </div>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold" role="status">
+      <div className="grid items-start gap-x-8 gap-y-3 lg:grid-cols-2">
+        <CompanyMap
+          className="-mx-4 h-60 lg:sticky lg:top-4 lg:order-2 lg:mx-0 lg:h-[calc(100vh-2rem)] lg:overflow-hidden lg:rounded-xl"
+          tilesUrl={getTilesUrl()}
+          customerLocation={query.point && { lat: query.point.lat, lng: query.point.lng }}
+          markers={results.map(({ company, price }) => {
+            const estimate = estimates.get(company.slug)?.result;
+            return {
+              id: company.slug,
+              name: company.name,
+              ...company.base,
+              label: estimate?.ok ? formatEuro(estimate.quote.total) : priceLabel(price),
+            };
+          })}
+        />
+
+        <section className="flex flex-col gap-1">
+          <h2 className="text-lg font-bold" role="status">
             {results.length} {t(results.length === 1 ? "search.results.one" : "search.results.many")}
           </h2>
-          <p className="text-sm text-muted">
-            {query.point && `${t("search.distanceNote")} `}
-            <Link href={PATHS.ranking} className="underline underline-offset-4">
-              {t("directory.nav.ranking")}
-            </Link>
-          </p>
+          {!query.point && <p className="text-sm text-muted">{t("search.location.none")}</p>}
+          {query.point && missing && <p className="text-sm text-muted">{t(`estimate.reason.${missing}`)}</p>}
           {query.onlyFree && unknown > 0 && <p className="text-sm">{message("calendar.search.unknown", { count: unknown })}</p>}
           {filtered && (
             <p>
@@ -111,7 +116,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
           )}
           {companies.length === 0 && <p>{t("search.results.empty")}</p>}
           <SearchMetrics query={query}>
-            <ol className="flex flex-col gap-3">
+            <ol className="mt-2 border-b border-line">
               {results.map(({ company, price, distanceKm, covered, availability }) => (
                 <li key={company.slug} data-availability={availability}>
                   <CompanyCard
@@ -121,11 +126,18 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
                     covered={covered}
                     availability={availability}
                     estimate={estimates.get(company.slug)}
+                    href={companyUrl(company.slug, query)}
                   />
                 </li>
               ))}
             </ol>
           </SearchMetrics>
+          <p className="mt-3 text-sm text-muted">
+            {query.point && `${t("search.distanceNote")} `}
+            <Link href={PATHS.ranking} className="underline underline-offset-4">
+              {t("directory.nav.ranking")}
+            </Link>
+          </p>
         </section>
       </div>
     </>

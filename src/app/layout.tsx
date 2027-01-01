@@ -18,10 +18,25 @@ export const metadata: Metadata = {
   description: t("site.description"),
 };
 
+/**
+ * React sends the parts of a page that depend on the request last, hidden, and a script moves them into place.
+ * Without scripts they are shown where they are, above the footer. The layer is there to win over Tailwind's
+ * own `[hidden]` rule: among important rules the earliest layer wins.
+ */
+const WITHOUT_SCRIPTS = `
+@layer theme { [hidden][id^="S:"] { display: block !important } }
+body > [id^="S:"] { padding: 0 1rem }
+[data-loading] { display: none }
+main { flex: none !important }
+footer { order: 1 }`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="et" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <noscript>
+          <style>{WITHOUT_SCRIPTS}</style>
+        </noscript>
         <PortalChrome>
           <Header />
         </PortalChrome>

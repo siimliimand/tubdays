@@ -19,7 +19,7 @@ export async function InquiryForm({ slug }: { slug: string }) {
 
   return (
     <section aria-labelledby="inquiry" className="flex flex-col gap-2">
-      <h2 id="inquiry" className="text-xl font-semibold">
+      <h2 id="inquiry" className="text-xl font-bold">
         {t("inquiry.heading")}
       </h2>
       <p>{t("inquiry.intro")}</p>

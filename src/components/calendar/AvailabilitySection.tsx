@@ -37,8 +37,8 @@ export async function AvailabilitySection({ slug }: { slug: string }) {
     ?? reads.at(-1);
 
   return (
-    <section aria-labelledby="availability" className="flex flex-col gap-2">
-      <h2 id="availability" className="text-xl font-semibold">
+    <section aria-labelledby="availability" className="flex flex-col gap-3">
+      <h2 id="availability" className="text-xl font-bold">
         {message("calendar.section.heading")}
       </h2>
       {days.every((day) => day.value === "unknown") ? (

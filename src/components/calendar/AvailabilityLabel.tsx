@@ -8,5 +8,5 @@ const STYLES: Record<Availability, string> = {
 };
 
 export function AvailabilityLabel({ value }: { value: Availability }) {
-  return <p className={`text-sm font-medium ${STYLES[value]}`}>{t(`calendar.availability.${value}`)}</p>;
+  return <p className={`text-sm font-semibold ${STYLES[value]}`}>{t(`calendar.availability.${value}`)}</p>;
 }

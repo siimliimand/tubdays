@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CompanyCard } from "@/components/company/CompanyCard";
 import { JsonLd } from "@/components/layout/JsonLd";
-import EstoniaMap from "@/components/map/Map";
+import { CompanyMap } from "@/components/map/CompanyMap";
+import { buttonClass } from "@/components/ui/Button";
 import { getDirectoryCompanies, getPlaceContent, priceFor, type RankedCompany } from "@/lib/directory";
-import { formatEuro, message } from "@/lib/directory/format";
+import { formatEuro, message, priceLabel } from "@/lib/directory/format";
 import { companiesServing, resolvePlace } from "@/lib/directory/places";
 import { SITE, toMetadata } from "@/lib/directory/site";
 import { estonianDate } from "@/lib/directory/today";
 import type { Place } from "@/lib/geo";
 import { pageMeta, PATHS, townPageJsonLd } from "@/lib/seo";
+import { EMPTY_QUERY, searchUrl } from "@/lib/search/params";
 import { getTilesUrl } from "@/lib/tiles/url";
 
 // No Suspense above the lookup, so that redirects and unknown places get the right status code.
@@ -44,7 +46,7 @@ export default async function PlacePage(props: Props) {
   const nearest = [...serving].sort((a, b) => a.distanceKm! - b.distanceKm!)[0];
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-6 lg:px-8 lg:py-8">
       <JsonLd data={townPageJsonLd(place, serving.map((r) => r.company), [], SITE.baseUrl)} />
       <nav aria-label="breadcrumb" className="text-sm text-muted">
         <Link href={PATHS.home} className="underline">
@@ -52,14 +54,14 @@ export default async function PlacePage(props: Props) {
         </Link>{" "}
         / <span aria-current="page">{place.name}</span>
       </nav>
-      <h1 className="text-3xl font-semibold tracking-tight">
+      <h1 className="text-3xl font-bold tracking-tight">
         {message("directory.place.heading", { place: place.name })}
       </h1>
 
       {serving.length === 0 ? (
         <p>{message("directory.place.empty")}</p>
       ) : (
-        <ul>
+        <ul className="text-muted">
           <li>{message("directory.place.count", { count: serving.length })}</li>
           {Number.isFinite(lowest) && (
             <li>{message("directory.place.lowestPrice", { price: formatEuro(lowest) })}</li>
@@ -72,12 +74,20 @@ export default async function PlacePage(props: Props) {
           </li>
         </ul>
       )}
-      {content && <p className="whitespace-pre-line">{content}</p>}
+      <Link
+        href={searchUrl({ ...EMPTY_QUERY, label: place.name, point: { lat: place.lat, lng: place.lng, countyCode: place.countyCode } })}
+        prefetch={false}
+        rel="nofollow"
+        className={buttonClass("primary", "self-start")}
+      >
+        {message("directory.place.dates")}
+      </Link>
+      {content && <p className="max-w-3xl whitespace-pre-line">{content}</p>}
 
       {serving.length > 0 && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <section aria-labelledby="companies" className="flex flex-col gap-3">
-            <h2 id="companies" className="text-xl font-semibold">
+          <section aria-labelledby="companies">
+            <h2 id="companies" className="pb-3 text-xl font-bold">
               {message("directory.place.list")}
             </h2>
             {priced.map(({ company, price, distanceKm, covered }) => (
@@ -90,14 +100,14 @@ export default async function PlacePage(props: Props) {
               />
             ))}
           </section>
-          <EstoniaMap
-            className="h-96 w-full lg:sticky lg:top-4 lg:h-[70vh]"
+          <CompanyMap
+            className="-mx-4 h-80 lg:sticky lg:top-4 lg:mx-0 lg:h-[calc(100vh-2rem)] lg:overflow-hidden lg:rounded-xl"
             tilesUrl={getTilesUrl()}
             markers={priced.map(({ company, price }) => ({
               id: company.slug,
               name: company.name,
               ...company.base,
-              label: price.kind === "from" ? formatEuro(price.amount) : undefined,
+              label: priceLabel(price),
             }))}
           />
         </div>

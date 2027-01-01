@@ -2,11 +2,11 @@ import { formatDate, message } from "@/lib/directory/format";
 
 export function DataBadge({ verified, lastCheckedAt }: { verified: boolean; lastCheckedAt?: string }) {
   return (
-    <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-      <span className="rounded-full border border-current px-2 py-0.5 font-medium">
+    <p className="text-sm text-muted">
+      <span className={verified ? "font-semibold text-free-ink" : undefined}>
         {message(verified ? "directory.badge.verified" : "directory.badge.public")}
       </span>
-      {lastCheckedAt && <span>{message("directory.checked", { date: formatDate(lastCheckedAt) })}</span>}
+      {lastCheckedAt && ` · ${message("directory.checked", { date: formatDate(lastCheckedAt) })}`}
     </p>
   );
 }

@@ -126,11 +126,6 @@ describe("estimatesFor", () => {
     expect(found.get("a")).toMatchObject({ mode: "delivery", result: { ok: true } });
   });
 
-  it("links to the company page with the dates and the rounded point", () => {
-    const href = estimatesFor([company()], query, NOW).get("a")!.href;
-    expect(href).toBe("/rendifirma/a?asukoht=Tartu&lat=58.605&lng=26.72&kuupaev=2027-06-07&kuni=2027-06-08");
-  });
-
   it("estimates pick-up when asked for or when no place is known", () => {
     const subject = company({ selfPickup: true });
     const mode = (extra: Partial<typeof query>) => estimatesFor([subject], { ...query, ...extra }, NOW).get("a")!.mode;

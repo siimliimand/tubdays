@@ -141,3 +141,58 @@ Lehtede `/firmadele` ja `/kuidas-jarjestame` tekst on samuti „sina“ vormis; 
 | Vaata teisi pakkumisi samaks ajaks: ⏎ {url} | Vaadake teisi pakkumisi samaks ajaks: ⏎ {url} |
 | Rendileping sõlmitakse sinu ja rendifirma vahel. | Rendileping sõlmitakse teie ja rendifirma vahel. |
 | Vasta hiljemalt {until}, muidu soov aegub. | Vastake hiljemalt {until}, muidu soov aegub. |
+
+## Avalikud lehed, 2. osa (48)
+
+Uued ja muudetud tekstid. „Varem“ on tekst pärast 1. osa.
+
+| Uus tekst | Varem |
+|---|---|
+| Küsi | uus |
+| Eesti tünnirendid ühel kaardil | Kümblustünni rent Eestis |
+| Sisesta aadress ja kuupäev. Näed, kes sinu juurde tuleb ja palju see maksab. | Leia rendifirmad, kes toovad kümblustünni sinu juurde. Võrdle hindu, tarnet ja kontakte. |
+| Tünnirent sinu kandis | Vali asukoht |
+| Põhja-Eesti | uus |
+| Lõuna-Eesti | uus |
+| Lääne-Eesti ja saared | uus |
+| Ida- ja Kesk-Eesti | uus |
+| Küsi hinda | Hind küsi ettevõttelt |
+| Võta ühendust | uus |
+| Broneeri {days} | uus |
+| Tünnid ja lisad | Tooted |
+| Küsi otse firmalt | Võta ühendust |
+| Vali kuupäev ja vaata hinda | uus |
+| Võta oma firma leht üle ja pane hinnad paika. Tasuta. | uus |
+| Leia oma firma | uus |
+| Aadress või asula | Sinu aadress või asula |
+| Näita pakkumisi | Otsi |
+| Kohtade loend | Aadressi soovitused |
+| Valikuid loendis: | Soovitusi loendis: |
+| Vali koht loendist. | uus |
+| Aadressiotsing ei tööta praegu. Kirjuta linna nimi, näiteks Tartu. | Aadressiotsing ei tööta praegu. Vali linn loendist. |
+| Liiga palju päringuid. Proovi minuti pärast uuesti või kirjuta linna nimi. | Liiga palju päringuid. Proovi minuti pärast uuesti või vali linn loendist. |
+| Asukohta ei õnnestunud määrata. Kirjuta aadress või linna nimi. | Asukohta ei õnnestunud määrata. Sisesta aadress või vali linn. |
+| Sinu asukoht on väljaspool Eestit. Kirjuta aadress või linna nimi. | Sinu asukoht on väljaspool Eestit. Sisesta aadress või vali linn. |
+| Valitud punkt | valitud punkt |
+| Näitame kõiki firmasid. Kauguse ja tarne nägemiseks lisa aadress või asula. | Näitame kõiki firmasid. Kauguse ja tarne nägemiseks vali asukoht. |
+| Kuupäev, filtrid ja järjestus | Filtrid ja järjestus |
+| Filtrid | uus |
+| Filtrid ({count}) | uus |
+| Näita tulemusi | uus |
+| Kõik | uus |
+| Puuküttega | uus |
+| Elektriline | uus |
+| Haagissaun | uus |
+| Mida soovid? | uus |
+| Elektritünn ja mullivann | uus |
+| Haagissaun | uus |
+| Järjesta | Järjestus |
+| Hinna järgi | uus |
+| Kauguse järgi | uus |
+| jaan veebr märts apr mai juuni juuli aug sept okt nov dets | uus |
+| Vabad päevad | Saadavus |
+| hinnang koos tarnega | uus |
+| hinnang ilma tarneta | uus |
+| Hind sinu aadressile | Arvuta hinnanguline hind |
+| Hinnanguliselt kokku | uus |
+| Arvuta hind | Arvuta |

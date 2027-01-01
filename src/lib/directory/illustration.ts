@@ -12,7 +12,9 @@ const DRAWING: Record<ProductType, Drawing | undefined> = {
   other: undefined,
 };
 
-/** By the first product that has a drawing, otherwise the wood-fired tub. */
+/** Both for a company with saunas and tubs. Otherwise by the first product that has a drawing, or the wood-fired tub. */
 export function drawingFor(products: readonly { type: ProductType }[]): Drawing {
-  return products.map(({ type }) => DRAWING[type]).find(Boolean) ?? "wood";
+  const drawings = products.map(({ type }) => DRAWING[type]).filter((drawing) => drawing !== undefined);
+  if (drawings.includes("sauna") && drawings.some((drawing) => drawing !== "sauna")) return "saunaAndTub";
+  return drawings[0] ?? "wood";
 }

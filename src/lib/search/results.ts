@@ -2,6 +2,7 @@
 import type { Availability } from "@/lib/calendar/types";
 import type { DirectoryCompany, RankedCompany } from "@/lib/directory/types";
 import type { PriceDisplay } from "@/lib/pricing";
+import { isOfType } from "./constants";
 import type { SearchQuery } from "./params";
 
 export interface SearchResult extends RankedCompany {
@@ -37,7 +38,7 @@ export function searchResults(
   const results = ranked
     .filter(
       ({ company, covered }) =>
-        (!query.type || company.products.some((product) => product.type === query.type)) &&
+        (!query.type || company.products.some((product) => isOfType(product.type, query.type))) &&
         (!query.delivers || covered === true) &&
         (!query.selfPickup || company.selfPickup),
     )

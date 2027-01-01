@@ -68,7 +68,7 @@ export default async function BookingStatusPage({ params, searchParams }: Props)
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{message("booking.status.heading", { company: company.name })}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{message("booking.status.heading", { company: company.name })}</h1>
       {outcome && (
         <p role="status" className="rounded-lg border border-line p-4">
           {t(`booking.outcome.${outcome}`)}

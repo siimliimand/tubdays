@@ -9,13 +9,15 @@
 
 ## 2. Public pages
 
-- [ ] 2.1 Place field with device location, towns and addresses in one list; tests for In-ADS down and keyboard
-- [ ] 2.2 Home: search with dates and type, map, places by region
-- [ ] 2.3 Company card and `/otsi`: map and results first, filter and sort buttons that work without scripts
-- [ ] 2.4 Company page: picture, days, price lines, products, contact; the bottom bar for booking, contact and unclaimed
-- [ ] 2.5 Pass dates from search to the company page and booking, with tests
-- [ ] 2.6 Place, product type, price guide, guide, company info, claim, login and text pages on the new components
-- [ ] 2.7 Compare page weight and load time of `/` and `/otsi` before and after
+- [x] 2.1 Place field with device location, towns and addresses in one list; tests for In-ADS down and keyboard
+- [x] 2.2 Home: search with dates and type, map, places by region
+- [x] 2.3 Company card and `/otsi`: map and results first, filter and sort buttons that work without scripts
+- [x] 2.4 Company page: picture, days, price lines, products, contact; the bottom bar for booking, contact and unclaimed
+- [x] 2.5 Pass dates from search to the company page and booking, with tests
+- [x] 2.6 Place, product type, price guide, guide, company info, claim, login and text pages on the new components
+- [x] 2.7 Compare page weight and load time of `/` and `/otsi` before and after
+      (phone, throttled: `/` 513 to 593 KB, 56 to 30 requests, first paint 0.58 to 0.58 s; `/otsi` 355 to 628 KB,
+      26 to 37 requests, 0.58 to 0.60 s; the growth is the map, now always visible, and comes after the first paint)
 
 ## 3. Booking
 

@@ -1,12 +1,13 @@
 import L from "leaflet";
-import { act } from "react";
+import { act, Activity } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import EstoniaMap from "./Map";
 import LeafletMap from "./LeafletMap";
 import type { MapProps } from "./types";
 
 // No canvas or tile server in jsdom: the base layer is replaced by an empty grid layer.
-vi.mock("protomaps-leaflet", () => ({ leafletLayer: () => new L.GridLayer() }));
+vi.mock("protomaps-leaflet", async (original) => ({ ...(await original<object>()), leafletLayer: () => new L.GridLayer() }));
 vi.mock("pmtiles", () => ({
   PMTiles: class {
     getHeader = async () => ({ maxZoom: 14 });
@@ -82,5 +83,25 @@ describe("map component", () => {
     const focusable = container.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])');
     expect(focusable.length).toBeGreaterThan(0);
     for (const element of focusable) expect(element.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("comes back after Next.js has hidden its page and shown it again", async () => {
+    container = document.body.appendChild(document.createElement("div"));
+    root = createRoot(container);
+    const show = (mode: "visible" | "hidden") =>
+      act(async () =>
+        root.render(
+          <Activity mode={mode}>
+            <h1>Page</h1>
+            <EstoniaMap tilesUrl="/tiles/test.pmtiles" markers={MARKERS} />
+          </Activity>,
+        ),
+      );
+    await show("visible");
+    await vi.waitFor(() => expect(marker("Tartu firma")).not.toBeNull());
+    await show("hidden");
+    await show("visible");
+    await vi.waitFor(() => expect(marker("Tartu firma")).not.toBeNull());
+    expect(container.querySelector("h1")).not.toBeNull();
   });
 });

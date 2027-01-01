@@ -32,7 +32,7 @@ describe("CompanyCard", () => {
   });
 
   it("asks for the price when there is none", () => {
-    expect(render().textContent).toContain("Hind küsi ettevõttelt");
+    expect(render().textContent).toContain("Küsi hinda");
   });
 
   it("shows distance and delivery only when a location is known", () => {
@@ -47,14 +47,15 @@ describe("CompanyCard", () => {
     expect(render({ company: fixtureCompany("a", { verified: true }) }).textContent).toContain("Andmed kinnitatud");
   });
 
-  it("shows an estimate with its breakdown and links to the prefilled calculator", () => {
+  it("shows the total with its breakdown and keeps the dates in the link", () => {
     const line = { kind: "rental_day", labelKey: "pricing.line.weekdayDay", params: { date: "2027-06-07" } } as const;
     const card = render({
+      href: "/rendifirma/a?kuupaev=2027-06-07",
       estimate: {
+        type: "wood_tub",
         name: "Tünn",
         from: 9000,
         mode: "delivery",
-        href: "/rendifirma/a?kuupaev=2027-06-07",
         result: {
           ok: true,
           days: 1,
@@ -62,15 +63,23 @@ describe("CompanyCard", () => {
         },
       },
     });
-    expect(card.textContent).toContain("Hinnanguline kogusumma 90\u00a0€");
+    expect(card.textContent).toContain("90\u00a0€hinnang koos tarnega");
     expect(card.textContent).toContain("Tööpäev 07.06.2027");
     expect(card.querySelector("a")?.getAttribute("href")).toBe("/rendifirma/a?kuupaev=2027-06-07");
   });
 
   it("says why there is no total", () => {
-    const estimate = { name: "Tünn", from: 9000, mode: "delivery", href: "/rendifirma/a" } as const;
+    const estimate = { type: "wood_tub", name: "Tünn", from: 9000, mode: "delivery" } as const;
     const card = render({ estimate: { ...estimate, result: { ok: false, reason: "OUTSIDE_AREA" } } });
     expect(card.textContent).toContain("Ettevõte sinna tünni ei too.");
-    expect(card.textContent).not.toContain("kogusumma");
+    expect(card.textContent).not.toContain("hinnang");
+  });
+
+  it("stands in the same drawing for every company without a photo, and shows a photo instead", () => {
+    const drawing = (slug: string) => render({ company: fixtureCompany(slug) }).querySelector("svg")!.innerHTML;
+    expect(drawing("a")).toBe(drawing("b"));
+    const photo = render({ company: fixtureCompany("a", { photo: "/p.webp" }) });
+    expect(photo.querySelector("img")?.getAttribute("src")).toBe("/p.webp");
+    expect(photo.querySelector("svg")).toBeNull();
   });
 });

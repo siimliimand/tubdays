@@ -1,39 +1,57 @@
 /* Leaflet stacks its layers up to 1000. This keeps them below the menu, the lists and the bottom bar. */
 .leaflet-container {
   isolation: isolate;
+  background: #cfe5ef;
+  font-family: inherit;
 }
 
 .portal-marker__company,
 .portal-marker__customer {
   position: absolute;
-  transform: translate(-50%, -50%);
   box-sizing: border-box;
   border: 2px solid #fff;
-  border-radius: 999px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
 }
 
 .portal-marker__company {
+  /* Above its point, so that the town's name and the visitor's own position stay visible. */
+  transform: translate(-50%, calc(-100% - 8px));
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
   background: var(--color-ink);
   color: #fff;
-  font: 600 12px/1 var(--font-inter), system-ui, sans-serif;
+  font: 700 13px/1 var(--font-inter), system-ui, sans-serif;
   white-space: nowrap;
 }
 
+.portal-marker__company::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  border: 7px solid transparent;
+  border-top-color: var(--color-ink);
+  border-bottom: 0;
+}
+
+.portal-marker__company--selected::after {
+  border-top-color: var(--color-primary);
+}
+
 .portal-marker__company--selected {
-  background: #c2410c;
-  height: 30px;
-  min-width: 30px;
+  background: var(--color-primary);
+  height: 36px;
 }
 
 .portal-marker__customer {
-  width: 18px;
-  height: 18px;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-width: 3px;
+  border-radius: 999px;
   background: var(--color-primary);
 }

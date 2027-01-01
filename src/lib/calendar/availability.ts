@@ -6,6 +6,7 @@
 import { addDays, toInstant, type LocalDate as ZoneDate } from "@/lib/availability";
 import type { ProductType } from "@/lib/db/validation";
 import { isLocalDate, type LocalDate } from "@/lib/pricing";
+import { isOfType, type SearchType } from "@/lib/search/constants";
 import { todayInTallinn } from "@/lib/admin/dates";
 import type { Availability } from "./types";
 
@@ -65,10 +66,10 @@ export function companyAvailability(
   feeds: readonly FeedState[],
   range: DateRange,
   now: Date,
-  type?: ProductType,
+  type?: SearchType,
 ): Availability {
   const states = feeds
-    .filter((feed) => !type || feed.productType === null || feed.productType === type)
+    .filter((feed) => feed.productType === null || isOfType(feed.productType, type))
     .map((feed) => feedAvailability(feed, range, now));
   return ofUnits(states);
 }
@@ -110,11 +111,11 @@ export interface CompanyState {
   bookingOn: boolean;
 }
 
-export function stateAvailability(state: CompanyState, range: DateRange, now: Date, type?: ProductType): Availability {
+export function stateAvailability(state: CompanyState, range: DateRange, now: Date, type?: SearchType): Availability {
   if (state.units.length === 0) return companyAvailability(state.feeds, range, now, type);
   return ofUnits(
     state.units
-      .filter((unit) => !type || unit.productType === type)
+      .filter((unit) => isOfType(unit.productType, type))
       .map((unit) => unitAvailability(unit, range, now, state.bookingOn)),
   );
 }

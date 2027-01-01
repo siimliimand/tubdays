@@ -2,6 +2,7 @@
  * `GET /api/companies/<slug>/quote?from&to&mode&lat&lng&mk&extra=<id>:<quantity>`: estimated totals
  * from a company's confirmed prices. `from` and `to` are the first and last rental day. Nothing is stored.
  */
+import type { ProductType } from "@/lib/db/validation";
 import type { DirectoryCompany } from "@/lib/directory/types";
 import { estimateProducts, freshRates, MAX_RENTAL_DAYS } from "@/lib/estimate/calculate";
 import { lineLabel, reasonText } from "@/lib/estimate/format";
@@ -11,6 +12,7 @@ import type { ExtraSelection, LocalDate } from "@/lib/pricing/types";
 import { parseSearchParams } from "@/lib/search/params";
 
 export interface QuoteProduct {
+  type: ProductType;
   name: string;
   /** The "from" price in cents. */
   from: number;
@@ -66,11 +68,11 @@ export function handleQuoteRequest(request: Request, company: DirectoryCompany |
   let days = 0;
   let distanceKm: number | undefined;
   const products = estimateProducts(company, { from, to, mode, point, extras }, now).map(
-    ({ name, from: lowest, result }): QuoteProduct => {
-      if (!result.ok) return { name, from: lowest, reason: reasonText(result.reason, result.requiredDays) };
+    ({ type, name, from: lowest, result }): QuoteProduct => {
+      if (!result.ok) return { type, name, from: lowest, reason: reasonText(result.reason, result.requiredDays) };
       ({ days, distanceKm } = result);
       const lines = result.quote.lines.map((line) => ({ label: lineLabel(line), total: line.total }));
-      return { name, from: lowest, total: result.quote.total, lines };
+      return { type, name, from: lowest, total: result.quote.total, lines };
     },
   );
   return json({ ok: true, days, distanceKm, products });

@@ -8,8 +8,8 @@ import { portalOccupancy } from "@/lib/booking-setup/occupancy";
 import { companiesWithBooking } from "@/lib/booking-setup/ready";
 import type { Db } from "@/lib/db/client";
 import { busyInterval, calendarFeed, company, product, unit } from "@/lib/db/schema";
-import type { ProductType } from "@/lib/db/validation";
 import type { DirectoryCompany } from "@/lib/directory/types";
+import type { SearchType } from "@/lib/search/constants";
 import {
   isAvailabilityKnown,
   isTrusted,
@@ -103,7 +103,7 @@ export async function availabilityBySlug(
   db: Db,
   range: DateRange,
   now: Date,
-  type?: ProductType,
+  type?: SearchType,
 ): Promise<Map<string, Availability>> {
   const states = await calendarStates(db, range, now);
   return new Map([...states].map(([slug, state]) => [slug, stateAvailability(state, range, now, type)]));

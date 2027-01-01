@@ -2,14 +2,13 @@
  * The URL is the search state: `/otsi?asukoht=&lat=&lng=&mk=&tyyp=&tarne=1&ise=1&sort=&kuupaev=&kuni=&vaba=1`.
  * It holds a settlement name and rounded coordinates, never a street address.
  */
-import type { ProductType } from "@/lib/db/validation";
 import { PLACES } from "@/data/places-ee";
 import { countyOf } from "@/lib/geo/places";
 import { isLocalDate } from "@/lib/pricing/dates";
 import type { LocalDate } from "@/lib/pricing/types";
 import { COUNTY_CODES, type AddressSuggestion, type CustomerPoint, type Point } from "@/lib/geo/types";
 import { PATHS } from "@/lib/seo/url";
-import { PRODUCT_TYPES } from "./constants";
+import { parseSearchType, type SearchType } from "./constants";
 
 // Imported from the individual files: this module is part of the browser bundle.
 
@@ -27,7 +26,7 @@ export interface SearchQuery {
   /** Name shown for the location. Only set together with `point`. */
   label?: string;
   point?: CustomerPoint;
-  type?: ProductType;
+  type?: SearchType;
   /** "Delivers to me". Needs `point`. */
   delivers: boolean;
   selfPickup: boolean;
@@ -87,7 +86,7 @@ export function parseSearchParams(params: RawParams, today?: LocalDate): SearchQ
   return {
     label: (point && get("asukoht").trim().slice(0, MAX_LABEL_LENGTH)) || undefined,
     point,
-    type: PRODUCT_TYPES.find((type) => type === get("tyyp")),
+    type: parseSearchType(get("tyyp")),
     delivers: point !== undefined && get("tarne") === "1",
     selfPickup: get("ise") === "1",
     sort: sort === "distance" && !point ? "best" : sort,
@@ -118,6 +117,12 @@ export function searchUrl(query: SearchQuery): string {
   }
   const search = params.toString();
   return search ? `${PATHS.search}?${search}` : PATHS.search;
+}
+
+/** The company page with what the search was for, so that nobody enters the dates twice. */
+export function companyUrl(slug: string, { label, point, type, selfPickup, date, until }: SearchQuery): string {
+  const search = searchUrl({ ...EMPTY_QUERY, label, point, type, selfPickup, date, until });
+  return `${PATHS.company(slug)}${search.slice(PATHS.search.length)}`;
 }
 
 /**
